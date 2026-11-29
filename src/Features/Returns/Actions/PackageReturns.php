@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace AIArmada\Shipping\Features\Returns\Actions;
 
-use AIArmada\Inventory\Cart\CompositeComponents;
-use AIArmada\Inventory\Models\InventoryLocation;
-use AIArmada\Inventory\Services\InventoryService;
+use AIArmada\Inventory\Features\Stock\Models\InventoryLocation;
+use AIArmada\Inventory\Features\Stock\Services\InventoryService;
+use AIArmada\Inventory\Queries\CompositeComponents;
 use AIArmada\Inventory\Support\InventoryOwnerScope;
 use AIArmada\Orders\Contracts\OrderRefunds;
 use AIArmada\Orders\Contracts\PackageReturnVerifier;
