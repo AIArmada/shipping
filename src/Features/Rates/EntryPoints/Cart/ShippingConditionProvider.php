@@ -15,9 +15,6 @@ use AIArmada\Shipping\Features\Rates\Api\EvaluateFreeShipping;
 use AIArmada\Shipping\Features\Rates\Api\ShopRates;
 use AIArmada\Shipping\Support\ComponentLines;
 
-/**
- * Provides shipping conditions for the cart.
- */
 class ShippingConditionProvider implements ConditionProviderInterface
 {
     private const string CONDITION_TYPE = 'shipping';
@@ -34,8 +31,6 @@ class ShippingConditionProvider implements ConditionProviderInterface
     ) {}
 
     /**
-     * Get shipping conditions for the cart.
-     *
      * @return array<CartCondition>
      */
     public function getConditionsFor(Cart $cart): array
@@ -52,7 +47,6 @@ class ShippingConditionProvider implements ConditionProviderInterface
             return [];
         }
 
-        // Apply free shipping if qualified
         if ($this->freeShippingEvaluator !== null) {
             $freeResult = $this->freeShippingEvaluator->evaluate($cart);
             if ($freeResult !== null && $freeResult->applies) {
@@ -97,9 +91,6 @@ class ShippingConditionProvider implements ConditionProviderInterface
         return self::CONDITION_PRIORITY;
     }
 
-    /**
-     * Get the selected or best shipping rate.
-     */
     protected function getSelectedRate(Cart $cart, AddressData $destination): ?RateQuoteData
     {
         $selectedMethod = $cart->getMetadata(self::SELECTED_METHOD_KEY);
@@ -122,7 +113,6 @@ class ShippingConditionProvider implements ConditionProviderInterface
         }
 
         if ($selectedMethod !== null) {
-            // Get specific rate that was selected
             $allRates = $this->rateEngine->getAllRates($origin, $destination, $packages, $options);
 
             foreach ($allRates as $rate) {
@@ -134,13 +124,9 @@ class ShippingConditionProvider implements ConditionProviderInterface
             return null;
         }
 
-        // Default to best rate based on strategy
         return $this->rateEngine->getBestRate($origin, $destination, $packages, $options);
     }
 
-    /**
-     * Get shipping address from cart metadata.
-     */
     protected function getShippingAddress(Cart $cart): ?AddressData
     {
         $addressData = $cart->getMetadata(self::SHIPPING_ADDRESS_KEY);
@@ -197,9 +183,6 @@ class ShippingConditionProvider implements ConditionProviderInterface
         ]);
     }
 
-    /**
-     * Get the origin (sender) address from configuration.
-     */
     protected function getOriginAddress(): AddressData
     {
         $origin = config('shipping.defaults.origin', []);
@@ -216,8 +199,6 @@ class ShippingConditionProvider implements ConditionProviderInterface
     }
 
     /**
-     * Convert cart items to package data.
-     *
      * @return array<PackageData>
      */
     protected function cartToPackages(Cart $cart): array

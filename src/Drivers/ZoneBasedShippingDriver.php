@@ -21,13 +21,6 @@ use AIArmada\Shipping\Data\TrackingStatus;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Str;
 
-/**
- * Zone-based shipping driver that uses ShippingZone/ShippingRate DB models
- * managed through the Filament admin panel.
- *
- * This driver bridges the gap between admin-managed zone/rate configuration
- * and the shipping calculation pipeline.
- */
 class ZoneBasedShippingDriver implements ShippingDriverInterface
 {
     /**

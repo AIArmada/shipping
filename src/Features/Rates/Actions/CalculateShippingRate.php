@@ -11,9 +11,6 @@ use AIArmada\Shipping\Features\Rates\Api\CalculateRates;
 use AIArmada\Shipping\ShippingManager;
 use Throwable;
 
-/**
- * Calculate shipping rate for a package.
- */
 final class CalculateShippingRate implements CalculateRates
 {
     public function __construct(
@@ -21,8 +18,6 @@ final class CalculateShippingRate implements CalculateRates
     ) {}
 
     /**
-     * Calculate shipping rates for packages.
-     *
      * @param  list<PackageData>  $packages
      * @param  array<string, mixed>  $options
      * @return list<RateQuoteData>
@@ -40,7 +35,6 @@ final class CalculateShippingRate implements CalculateRates
             return $driver->getRates($origin, $destination, $packages, $options);
         }
 
-        // Get rates from all registered drivers (skip drivers that don't service destination)
         $rates = collect();
 
         foreach ($this->shippingManager->getAvailableDrivers() as $carrierName) {

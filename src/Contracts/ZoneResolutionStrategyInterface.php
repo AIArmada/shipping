@@ -16,14 +16,9 @@ use AIArmada\Shipping\Data\ZoneCandidateData;
  */
 interface ZoneResolutionStrategyInterface
 {
-    /**
-     * Get a unique key for this strategy.
-     */
     public function key(): string;
 
     /**
-     * Find matching zones for the given address from the candidate pool.
-     *
      * @param  list<ZoneCandidateData>  $candidates
      * @return list<string> Ordered candidate IDs
      */

@@ -12,9 +12,6 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
-/**
- * Reject a pending return authorization.
- */
 final class RejectReturnAuthorization implements RejectReturn
 {
     public function execute(string $authorizationId, string $reason, ?string $actorId = null): string

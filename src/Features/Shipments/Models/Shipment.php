@@ -33,8 +33,8 @@ use Spatie\ModelStates\HasStates;
  * @property string|null $tracking_number
  * @property string|null $carrier_reference
  * @property ShipmentStatus $status
- * @property array $origin_address
- * @property array $destination_address
+ * @property array<string, mixed> $origin_address
+ * @property array<string, mixed> $destination_address
  * @property int $package_count
  * @property int $total_weight
  * @property int $declared_value
@@ -48,7 +48,7 @@ use Spatie\ModelStates\HasStates;
  * @property CarbonInterface|null $cancelled_at
  * @property CarbonInterface|null $delivery_failed_at
  * @property CarbonInterface|null $last_tracking_sync
- * @property array|null $metadata
+ * @property array<string, mixed>|null $metadata
  * @property CarbonInterface $created_at
  * @property CarbonInterface $updated_at
  * @property-read Collection<int, ShipmentItem> $items
@@ -116,12 +116,8 @@ class Shipment extends Model implements Auditable
         return config('shipping.database.tables.shipments', 'shipments');
     }
 
-    // ─────────────────────────────────────────────────────────────
-    // RELATIONSHIPS
-    // ─────────────────────────────────────────────────────────────
-
     /**
-     * @return HasMany<ShipmentItem, Shipment>
+     * @return HasMany<ShipmentItem, $this>
      */
     public function items(): HasMany
     {
@@ -129,7 +125,7 @@ class Shipment extends Model implements Auditable
     }
 
     /**
-     * @return HasMany<ShipmentEvent, Shipment>
+     * @return HasMany<ShipmentEvent, $this>
      */
     public function events(): HasMany
     {
@@ -137,7 +133,7 @@ class Shipment extends Model implements Auditable
     }
 
     /**
-     * @return HasMany<ShipmentLabel, Shipment>
+     * @return HasMany<ShipmentLabel, $this>
      */
     public function labels(): HasMany
     {
@@ -155,17 +151,10 @@ class Shipment extends Model implements Auditable
         return $this->labels()->latest('generated_at')->first();
     }
 
-    /**
-     * Polymorphic relationship to the "shippable" (order, cart, etc.)
-     */
     public function shippable(): MorphTo
     {
         return $this->morphTo();
     }
-
-    // ─────────────────────────────────────────────────────────────
-    // STATUS HELPERS
-    // ─────────────────────────────────────────────────────────────
 
     public function isPending(): bool
     {
@@ -206,10 +195,6 @@ class Shipment extends Model implements Auditable
     {
         return $this->cod_amount !== null && $this->cod_amount > 0;
     }
-
-    // ─────────────────────────────────────────────────────────────
-    // ACCESSORS
-    // ─────────────────────────────────────────────────────────────
 
     public function getFormattedShippingCost(): string
     {

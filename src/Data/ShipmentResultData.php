@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace AIArmada\Shipping\Data;
 
-/**
- * Result of creating a shipment with a carrier.
- */
 final readonly class ShipmentResultData
 {
     /**
      * @param  array<string>  $errors
+     * @param  array<string, mixed>|null  $rawResponse
      */
     public function __construct(
         public bool $success,

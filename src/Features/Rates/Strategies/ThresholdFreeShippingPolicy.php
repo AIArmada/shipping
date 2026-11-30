@@ -9,12 +9,6 @@ use AIArmada\Shipping\Contracts\FreeShippingPolicyInterface;
 use AIArmada\Shipping\Features\Rates\Api\FreeShippingResult;
 use InvalidArgumentException;
 
-/**
- * Threshold-based free shipping policy.
- *
- * Evaluates free shipping eligibility based on a configurable
- * subtotal threshold. This is the default policy.
- */
 class ThresholdFreeShippingPolicy implements FreeShippingPolicyInterface
 {
     /**

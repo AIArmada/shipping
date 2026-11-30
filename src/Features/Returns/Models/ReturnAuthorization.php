@@ -49,7 +49,7 @@ use Spatie\ModelStates\HasStates;
  * @property CarbonImmutable|null $completed_at
  * @property CarbonImmutable|null $cancelled_at
  * @property CarbonImmutable|null $expires_at
- * @property array|null $metadata
+ * @property array<string, mixed>|null $metadata
  * @property CarbonImmutable $created_at
  * @property CarbonImmutable $updated_at
  * @property-read Collection<int, ReturnAuthorizationItem> $items
@@ -106,21 +106,13 @@ class ReturnAuthorization extends Model implements Auditable
         return config('shipping.database.tables.return_authorizations', 'return_authorizations');
     }
 
-    // ─────────────────────────────────────────────────────────────
-    // RELATIONSHIPS
-    // ─────────────────────────────────────────────────────────────
-
     /**
-     * @return HasMany<ReturnAuthorizationItem, ReturnAuthorization>
+     * @return HasMany<ReturnAuthorizationItem, $this>
      */
     public function items(): HasMany
     {
         return $this->hasMany(ReturnAuthorizationItem::class);
     }
-
-    // ─────────────────────────────────────────────────────────────
-    // STATUS HELPERS
-    // ─────────────────────────────────────────────────────────────
 
     public function isPending(): bool
     {

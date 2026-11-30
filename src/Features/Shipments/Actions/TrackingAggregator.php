@@ -29,9 +29,6 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Throwable;
 
-/**
- * Aggregates tracking across all carriers with normalized statuses.
- */
 class TrackingAggregator
 {
     /**
@@ -43,9 +40,6 @@ class TrackingAggregator
         protected readonly ShippingManager $shippingManager
     ) {}
 
-    /**
-     * Register a status mapper for a carrier.
-     */
     public function registerMapper(StatusMapperInterface $mapper): self
     {
         $this->statusMappers[$mapper->getCarrierCode()] = $mapper;
@@ -53,17 +47,11 @@ class TrackingAggregator
         return $this;
     }
 
-    /**
-     * Get registered status mapper for a carrier.
-     */
     public function getMapper(string $carrierCode): ?StatusMapperInterface
     {
         return $this->statusMappers[$carrierCode] ?? null;
     }
 
-    /**
-     * Sync tracking for a shipment.
-     */
     public function syncTracking(Shipment $shipment): Shipment
     {
         if ($shipment->tracking_number === null) {
@@ -99,8 +87,6 @@ class TrackingAggregator
     }
 
     /**
-     * Sync tracking for multiple shipments.
-     *
      * @param  Collection<int, Shipment>  $shipments
      * @return Collection<int, array{id: string, success: bool, error?: string}>
      */
@@ -160,8 +146,6 @@ class TrackingAggregator
     }
 
     /**
-     * Process tracking events and create records for new ones.
-     *
      * @param  list<TrackingEventData>  $events
      * @return Collection<int, ShipmentEvent>
      */
@@ -228,9 +212,6 @@ class TrackingAggregator
         return ($code ?? '') . '|' . $timestamp->getTimestamp();
     }
 
-    /**
-     * Update shipment status based on latest tracking event.
-     */
     protected function updateShipmentStatus(Shipment $shipment): void
     {
         $latestEvent = $shipment->events()->latest('occurred_at')->first();
@@ -259,9 +240,6 @@ class TrackingAggregator
         }
     }
 
-    /**
-     * Map tracking status to shipment status.
-     */
     protected function mapTrackingToShipmentStatus(TrackingStatus $trackingStatus): string
     {
         return match ($trackingStatus->getCategory()) {

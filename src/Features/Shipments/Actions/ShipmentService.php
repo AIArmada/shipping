@@ -29,6 +29,7 @@ class ShipmentService
         return ShipShipment::run($shipment);
     }
 
+    /** @param array<string, mixed>|null $eventData */
     public function updateStatus(
         Shipment $shipment,
         ShipmentStatusState | string $newStatus,
@@ -43,6 +44,7 @@ class ShipmentService
         return CancelShipment::run($shipment, $reason);
     }
 
+    /** @param array<string, mixed> $options */
     public function generateLabel(Shipment $shipment, array $options = []): ShipmentLabel
     {
         return GenerateLabel::run($shipment, $options);

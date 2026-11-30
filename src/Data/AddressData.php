@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace AIArmada\Shipping\Data;
 
-/**
- * Address data transfer object.
- */
 final readonly class AddressData
 {
     /** @param array<string, mixed> $data */

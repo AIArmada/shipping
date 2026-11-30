@@ -7,12 +7,6 @@ namespace AIArmada\Shipping\Features\Rates\Strategies;
 use AIArmada\Shipping\Contracts\ZoneResolutionStrategyInterface;
 use AIArmada\Shipping\Data\AddressData;
 
-/**
- * Geo-based zone resolution strategy.
- *
- * Matches zones by comparing address fields (country, state,
- * city, postcode) against zone rules. This is the default strategy.
- */
 class GeoZoneResolutionStrategy implements ZoneResolutionStrategyInterface
 {
     public function key(): string

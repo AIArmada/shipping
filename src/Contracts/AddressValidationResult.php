@@ -6,9 +6,6 @@ namespace AIArmada\Shipping\Contracts;
 
 use AIArmada\Shipping\Data\AddressData;
 
-/**
- * Result of an address validation operation.
- */
 final readonly class AddressValidationResult
 {
     /**

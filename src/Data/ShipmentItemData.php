@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace AIArmada\Shipping\Data;
 
-/**
- * Data for a shipment item.
- */
 final readonly class ShipmentItemData
 {
     /** @param array<string, mixed> $data */

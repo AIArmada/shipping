@@ -22,9 +22,6 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Concurrency;
 use Throwable;
 
-/**
- * Aggregates rates from multiple carriers and applies selection rules.
- */
 class RateShoppingEngine implements ShopRates
 {
     protected RateSelectionStrategyInterface $strategy;
@@ -43,8 +40,6 @@ class RateShoppingEngine implements ShopRates
     }
 
     /**
-     * Get all available rates from all carriers.
-     *
      * @param  array<PackageData>  $packages
      * @param  array<string, mixed>  $options
      * @return list<RateQuoteData>
@@ -71,8 +66,6 @@ class RateShoppingEngine implements ShopRates
     }
 
     /**
-     * Get the best rate based on selection strategy.
-     *
      * @param  array<PackageData>  $packages
      * @param  array<string, mixed>  $options
      */
@@ -92,8 +85,6 @@ class RateShoppingEngine implements ShopRates
     }
 
     /**
-     * Get rates for specific carriers only.
-     *
      * @param  array<string>  $carriers
      * @param  array<PackageData>  $packages
      * @param  array<string, mixed>  $options
@@ -138,9 +129,6 @@ class RateShoppingEngine implements ShopRates
         return $rates->sortBy('rate');
     }
 
-    /**
-     * Set the rate selection strategy.
-     */
     public function setStrategy(RateSelectionStrategyInterface $strategy): self
     {
         $this->strategy = $strategy;
@@ -213,7 +201,6 @@ class RateShoppingEngine implements ShopRates
             return [
                 $carrierCode => function () use ($carrierCode, $originPayload, $destinationPayload, $packagesPayload, $options) {
                     try {
-                        // Resolve driver fresh in child process
                         $driver = app(ShippingManager::class)->driver($carrierCode);
 
                         $origin = AddressData::from($originPayload);
@@ -235,7 +222,6 @@ class RateShoppingEngine implements ShopRates
 
                         return $rates;
                     } catch (Throwable $e) {
-                        // Log error but return empty - other carriers may succeed
                         app(self::class)->recordCarrierFailure($carrierCode);
                         report($e);
 
@@ -249,7 +235,6 @@ class RateShoppingEngine implements ShopRates
         // process/fork drivers; the sync driver runs tasks inline.
         $results = Concurrency::run($tasks, $this->concurrencyTimeout());
 
-        // Merge all successful results
         $rates = collect();
         foreach ($results as $carrierRates) {
             if (is_array($carrierRates)) {
@@ -332,9 +317,8 @@ class RateShoppingEngine implements ShopRates
     }
 
     /**
-     * Get fallback rate when no carrier rates available.
-     *
      * @param  array<PackageData>  $packages
+     * @param  array<string, mixed>  $options
      */
     protected function getFallbackRate(AddressData $origin, AddressData $destination, array $packages, array $options): ?RateQuoteData
     {
@@ -449,9 +433,6 @@ class RateShoppingEngine implements ShopRates
         return md5($json);
     }
 
-    /**
-     * Resolve the rate selection strategy based on config.
-     */
     protected function resolveStrategy(): RateSelectionStrategyInterface
     {
         return match ($this->config['strategy'] ?? 'cheapest') {

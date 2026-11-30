@@ -26,9 +26,9 @@ use OwenIt\Auditing\Contracts\Auditable;
  * @property string $name
  * @property string $code
  * @property string $type
- * @property array|null $countries
- * @property array|null $states
- * @property array|null $postcode_ranges
+ * @property array<string>|null $countries
+ * @property array<string>|null $states
+ * @property array<array{from?: string, to?: string}>|null $postcode_ranges
  * @property float|null $center_lat
  * @property float|null $center_lng
  * @property int|null $radius_km
@@ -127,21 +127,13 @@ class ShippingZone extends Model implements Auditable
         }
     }
 
-    // ─────────────────────────────────────────────────────────────
-    // RELATIONSHIPS
-    // ─────────────────────────────────────────────────────────────
-
     /**
-     * @return HasMany<ShippingRate, ShippingZone>
+     * @return HasMany<ShippingRate, $this>
      */
     public function rates(): HasMany
     {
         return $this->hasMany(ShippingRate::class, 'zone_id');
     }
-
-    // ─────────────────────────────────────────────────────────────
-    // SCOPES
-    // ─────────────────────────────────────────────────────────────
 
     /**
      * @param  Builder<ShippingZone>  $query
@@ -161,13 +153,6 @@ class ShippingZone extends Model implements Auditable
         return $query->orderByDesc('priority');
     }
 
-    // ─────────────────────────────────────────────────────────────
-    // MATCHING LOGIC
-    // ─────────────────────────────────────────────────────────────
-
-    /**
-     * Check if an address matches this zone.
-     */
     public function matchesAddress(AddressData $address): bool
     {
         return $this->toCandidate()->matchesAddress($address);

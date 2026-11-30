@@ -19,6 +19,7 @@ final class GenerateLabel
         protected readonly ShippingManager $shippingManager,
     ) {}
 
+    /** @param array<string, mixed> $options */
     public function handle(Shipment $shipment, array $options = []): ShipmentLabel
     {
         if ($shipment->tracking_number === null) {

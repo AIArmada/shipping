@@ -10,9 +10,6 @@ use AIArmada\Cart\Conditions\Enums\ConditionPhase;
 use AIArmada\Cart\Conditions\Enums\ConditionScope;
 use AIArmada\CommerceSupport\Support\MoneyFormatter;
 
-/**
- * Shipping condition applied to the cart.
- */
 class ShippingCondition
 {
     private CartCondition $condition;

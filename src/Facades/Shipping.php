@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Facade;
  * @method static string getDefaultDriver()
  * @method static void setDefaultDriver(string $name)
  * @method static \AIArmada\Shipping\ShippingManager extend(string $driver, \Closure $callback)
- * @method static array getAvailableDrivers()
+ * @method static array<string> getAvailableDrivers()
  * @method static bool hasDriver(string $driver)
  *
  * @see ShippingManager

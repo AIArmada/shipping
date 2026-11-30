@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace AIArmada\Shipping\Data;
 
-/**
- * Driver capabilities that a shipping carrier may support.
- */
 enum DriverCapability: string
 {
     case RateQuotes = 'rate_quotes';

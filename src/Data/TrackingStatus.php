@@ -4,33 +4,25 @@ declare(strict_types=1);
 
 namespace AIArmada\Shipping\Data;
 
-/**
- * Normalized tracking statuses across all carriers.
- */
 enum TrackingStatus: string
 {
-    // Pre-shipment
     case LabelCreated = 'label_created';
     case AwaitingPickup = 'awaiting_pickup';
     case PickedUp = 'picked_up';
 
-    // In Transit
     case InTransit = 'in_transit';
     case ArrivedAtFacility = 'arrived_at_facility';
     case DepartedFacility = 'departed_facility';
     case InCustoms = 'in_customs';
     case CustomsCleared = 'customs_cleared';
 
-    // Out for Delivery
     case OutForDelivery = 'out_for_delivery';
 
-    // Delivered
     case Delivered = 'delivered';
     case DeliveredToNeighbor = 'delivered_to_neighbor';
     case DeliveredToLocker = 'delivered_to_locker';
     case SignedFor = 'signed_for';
 
-    // Exceptions
     case DeliveryAttemptFailed = 'delivery_attempt_failed';
     case AddressIssue = 'address_issue';
     case CustomerRefused = 'customer_refused';
@@ -39,7 +31,6 @@ enum TrackingStatus: string
     case Delayed = 'delayed';
     case OnHold = 'on_hold';
 
-    // Returns
     case ReturnToSender = 'return_to_sender';
     case ReturnInTransit = 'return_in_transit';
     case ReturnDelivered = 'return_delivered';

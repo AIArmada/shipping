@@ -20,14 +20,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use InvalidArgumentException;
 
-/**
- * Resolves shipping zones and rates for addresses.
- */
 class ShippingZoneResolver implements ZoneRateReader
 {
     /**
-     * Parameter-keyed cache for zone resolution.
-     *
      * @var array<string, ShippingZone|null>
      */
     private array $resolvedZones = [];
@@ -68,8 +63,6 @@ class ShippingZoneResolver implements ZoneRateReader
     }
 
     /**
-     * Get all matching zones for an address (not just the first).
-     *
      * @return Collection<int, ShippingZone>
      */
     public function resolveAll(AddressData $address, ?string $ownerId = null, ?string $ownerType = null): Collection
@@ -85,8 +78,6 @@ class ShippingZoneResolver implements ZoneRateReader
     }
 
     /**
-     * Get applicable rates for an address.
-     *
      * @return Collection<int, ShippingRate>
      */
     public function getApplicableRates(
@@ -141,17 +132,12 @@ class ShippingZoneResolver implements ZoneRateReader
         return $quotes;
     }
 
-    /**
-     * Check if an address is serviceable (has matching zone).
-     */
     public function isServiceable(AddressData $address, ?string $ownerId = null, ?string $ownerType = null): bool
     {
         return $this->resolve($address, $ownerId, $ownerType) !== null;
     }
 
     /**
-     * Test which zone an address matches (useful for debugging).
-     *
      * @return array{matched: bool, zone: ?ShippingZone, reason: string}
      */
     public function test(AddressData $address, ?string $ownerId = null, ?string $ownerType = null): array
@@ -177,9 +163,6 @@ class ShippingZoneResolver implements ZoneRateReader
         ];
     }
 
-    /**
-     * Perform the actual zone resolution (uncached).
-     */
     private function performZoneResolution(AddressData $address, ?string $ownerId, ?string $ownerType): ?ShippingZone
     {
         $query = ShippingZone::query()

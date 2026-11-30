@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace AIArmada\Shipping\Data;
 
-/**
- * Shipping method information.
- */
 final readonly class ShippingMethodData
 {
     public function __construct(

@@ -19,9 +19,6 @@ use AIArmada\Shipping\Data\TrackingStatus;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Str;
 
-/**
- * Flat rate shipping driver with configurable rate tiers.
- */
 class FlatRateShippingDriver implements ShippingDriverInterface
 {
     /**

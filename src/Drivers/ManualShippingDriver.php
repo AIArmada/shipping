@@ -43,7 +43,6 @@ class ManualShippingDriver implements ShippingDriverInterface
 
     public function supports(DriverCapability $capability): bool
     {
-        // Manual driver doesn't support any automated capabilities
         return false;
     }
 
@@ -69,7 +68,6 @@ class ManualShippingDriver implements ShippingDriverInterface
     ): array {
         $rate = $this->config['default_rate'] ?? 0;
 
-        // Check for free shipping threshold
         $threshold = $this->config['free_shipping_threshold'] ?? null;
         $cartTotal = $options['cart_total'] ?? 0;
 
@@ -99,13 +97,11 @@ class ManualShippingDriver implements ShippingDriverInterface
 
     public function cancelShipment(string $trackingNumber): CarrierOperationResult
     {
-        // Manual shipments can always be "cancelled" locally
         return CarrierOperationResult::succeeded();
     }
 
     public function generateLabel(string $trackingNumber, array $options = []): LabelData
     {
-        // Manual driver doesn't generate labels
         return new LabelData(
             format: 'none',
             url: null,
@@ -115,7 +111,6 @@ class ManualShippingDriver implements ShippingDriverInterface
 
     public function track(string $trackingNumber): TrackingData
     {
-        // Manual driver returns an empty tracking response
         return new TrackingData(
             trackingNumber: $trackingNumber,
             status: TrackingStatus::AwaitingPickup,
@@ -133,7 +128,6 @@ class ManualShippingDriver implements ShippingDriverInterface
 
     public function validateAddress(AddressData $address): AddressValidationResult
     {
-        // Manual driver doesn't validate addresses
         return new AddressValidationResult(
             valid: true,
             warnings: ['Address validation not available for manual shipping.'],
@@ -142,7 +136,6 @@ class ManualShippingDriver implements ShippingDriverInterface
 
     public function servicesDestination(AddressData $destination): bool
     {
-        // Manual shipping is always available
         return true;
     }
 }

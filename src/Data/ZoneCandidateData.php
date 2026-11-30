@@ -47,7 +47,6 @@ final readonly class ZoneCandidateData
 
     private function matchesState(AddressData $address): bool
     {
-        // First check country
         if (! $this->matchesCountry($address)) {
             return false;
         }

@@ -14,39 +14,20 @@ use AIArmada\Shipping\Data\ShipmentData;
 use AIArmada\Shipping\Data\ShippingMethodData;
 use AIArmada\Shipping\Data\TrackingData;
 
-/**
- * Contract for shipping carrier drivers.
- *
- * All carrier implementations must implement this interface to integrate
- * with the unified shipping management layer.
- */
 interface ShippingDriverInterface
 {
-    /**
-     * Get unique carrier identifier.
-     */
     public function getCarrierCode(): string;
 
-    /**
-     * Get human-readable carrier name.
-     */
     public function getCarrierName(): string;
 
-    /**
-     * Check if carrier supports a specific capability.
-     */
     public function supports(DriverCapability $capability): bool;
 
     /**
-     * Get available shipping methods for this carrier.
-     *
      * @return list<ShippingMethodData>
      */
     public function getAvailableMethods(): array;
 
     /**
-     * Get rate quotes for a shipment.
-     *
      * @param  array<PackageData>  $packages
      * @param  array<string, mixed>  $options
      * @return list<RateQuoteData>
@@ -63,24 +44,13 @@ interface ShippingDriverInterface
     public function cancelShipment(string $trackingNumber): CarrierOperationResult;
 
     /**
-     * Generate shipping label.
-     *
      * @param  array<string, mixed>  $options
      */
     public function generateLabel(string $trackingNumber, array $options = []): LabelData;
 
-    /**
-     * Track a shipment.
-     */
     public function track(string $trackingNumber): TrackingData;
 
-    /**
-     * Validate an address.
-     */
     public function validateAddress(AddressData $address): AddressValidationResult;
 
-    /**
-     * Check if carrier services this destination.
-     */
     public function servicesDestination(AddressData $destination): bool;
 }

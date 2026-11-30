@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace AIArmada\Shipping\Data;
 
-/**
- * Shipping label data.
- */
 final readonly class LabelData
 {
     public function __construct(

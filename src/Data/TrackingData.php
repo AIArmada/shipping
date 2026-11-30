@@ -6,9 +6,6 @@ namespace AIArmada\Shipping\Data;
 
 use DateTimeInterface;
 
-/**
- * Tracking data from a carrier.
- */
 final readonly class TrackingData
 {
     /**

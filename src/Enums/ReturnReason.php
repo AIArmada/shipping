@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace AIArmada\Shipping\Enums;
 
-/**
- * Return reason codes.
- */
 enum ReturnReason: string
 {
     case Damaged = 'damaged';

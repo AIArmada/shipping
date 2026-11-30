@@ -23,7 +23,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $country
  * @property string|null $postcode
  * @property CarbonImmutable $occurred_at
- * @property array|null $raw_data
+ * @property array<string, mixed>|null $raw_data
  * @property CarbonImmutable $created_at
  * @property CarbonImmutable $updated_at
  * @property-read Shipment $shipment
@@ -57,7 +57,7 @@ class ShipmentEvent extends Model
     }
 
     /**
-     * @return BelongsTo<Shipment, ShipmentEvent>
+     * @return BelongsTo<Shipment, $this>
      */
     public function shipment(): BelongsTo
     {

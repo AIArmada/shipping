@@ -61,9 +61,6 @@ final class ShippingServiceProvider extends PackageServiceProvider
         $this->registerOrdersIntegration();
     }
 
-    /**
-     * Register the orders package integration when available.
-     */
     protected function registerOrdersIntegration(): void
     {
         if (! interface_exists(FulfillmentHandler::class)) {

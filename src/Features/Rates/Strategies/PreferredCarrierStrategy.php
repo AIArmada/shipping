@@ -7,9 +7,6 @@ namespace AIArmada\Shipping\Features\Rates\Strategies;
 use AIArmada\Shipping\Contracts\RateSelectionStrategyInterface;
 use AIArmada\Shipping\Data\RateQuoteData;
 
-/**
- * Selects rates from preferred carriers first.
- */
 class PreferredCarrierStrategy implements RateSelectionStrategyInterface
 {
     /**

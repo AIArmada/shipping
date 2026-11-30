@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace AIArmada\Shipping\Data;
 
-/**
- * Package data for rate calculations.
- */
 final readonly class PackageData
 {
     /** @param array<string, mixed> $data */
@@ -36,9 +33,8 @@ final readonly class PackageData
             return $this->weight;
         }
 
-        // Calculate volumetric weight in kg, then convert to grams
         $volumetricKg = ($this->length * $this->width * $this->height) / $divisor;
-        $volumetric = (int) ($volumetricKg * 1000); // Convert to grams
+        $volumetric = (int) ($volumetricKg * 1000);
 
         return max($this->weight, $volumetric);
     }

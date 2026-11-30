@@ -12,9 +12,6 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
-/**
- * Approve a pending return authorization.
- */
 final class ApproveReturnAuthorization implements ApproveReturn
 {
     public function execute(string $authorizationId, ?string $notes = null, ?string $actorId = null): string

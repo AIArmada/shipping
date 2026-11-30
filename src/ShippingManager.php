@@ -12,26 +12,16 @@ use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\Collection;
 use InvalidArgumentException;
 
-/**
- * Manages shipping drivers using Laravel's Manager pattern.
- */
 class ShippingManager
 {
-    /**
-     * The application instance.
-     */
     protected Container $container;
 
     /**
-     * The registered custom driver creators.
-     *
      * @var array<string, Closure>
      */
     protected array $customCreators = [];
 
     /**
-     * The registered status mappers.
-     *
      * @var array<string, StatusMapperInterface>
      */
     protected array $statusMappers = [];
@@ -57,8 +47,6 @@ class ShippingManager
     }
 
     /**
-     * Dynamically call the default driver instance.
-     *
      * @param  array<mixed>  $parameters
      */
     public function __call(string $method, array $parameters): mixed
@@ -66,9 +54,6 @@ class ShippingManager
         return $this->driver()->{$method}(...$parameters);
     }
 
-    /**
-     * Get a shipping driver instance.
-     */
     public function driver(?string $driver = null): ShippingDriverInterface
     {
         $driver ??= $this->getDefaultDriver();
@@ -80,26 +65,17 @@ class ShippingManager
         return $this->drivers[$driver];
     }
 
-    /**
-     * Get the default driver name.
-     */
     public function getDefaultDriver(): string
     {
         return $this->defaultDriverOverride
             ?? $this->container->get('config')->get('shipping.drivers.default', 'manual');
     }
 
-    /**
-     * Set the default driver name.
-     */
     public function setDefaultDriver(string $name): void
     {
         $this->defaultDriverOverride = $name;
     }
 
-    /**
-     * Register a custom driver creator.
-     */
     public function extend(string $driver, Closure $callback): self
     {
         $this->customCreators[$driver] = $callback;
@@ -107,9 +83,6 @@ class ShippingManager
         return $this;
     }
 
-    /**
-     * Register a status mapper for a carrier.
-     */
     public function registerStatusMapper(StatusMapperInterface $mapper): self
     {
         $this->statusMappers[$mapper->getCarrierCode()] = $mapper;
@@ -117,17 +90,12 @@ class ShippingManager
         return $this;
     }
 
-    /**
-     * Get registered status mapper for a carrier.
-     */
     public function getStatusMapper(string $carrierCode): ?StatusMapperInterface
     {
         return $this->statusMappers[$carrierCode] ?? null;
     }
 
     /**
-     * Get all registered driver names.
-     *
      * @return array<string>
      */
     public function getAvailableDrivers(): array
@@ -146,8 +114,6 @@ class ShippingManager
     }
 
     /**
-     * Get all drivers that service a destination.
-     *
      * @return Collection<int, ShippingDriverInterface>
      */
     public function getDriversForDestination(AddressData $destination): Collection
@@ -165,21 +131,14 @@ class ShippingManager
         return $drivers;
     }
 
-    /**
-     * Check if a driver is registered.
-     */
     public function hasDriver(string $driver): bool
     {
         return isset($this->customCreators[$driver])
             || $this->container->get('config')->has("shipping.drivers.{$driver}");
     }
 
-    /**
-     * Create a new driver instance.
-     */
     protected function createDriver(string $driver): ShippingDriverInterface
     {
-        // Check for custom creators first
         if (isset($this->customCreators[$driver])) {
             return $this->callCustomCreator($driver);
         }
@@ -193,9 +152,6 @@ class ShippingManager
         throw new InvalidArgumentException("Driver [{$driver}] not supported.");
     }
 
-    /**
-     * Call a custom driver creator.
-     */
     protected function callCustomCreator(string $driver): ShippingDriverInterface
     {
         return $this->customCreators[$driver]($this->container);

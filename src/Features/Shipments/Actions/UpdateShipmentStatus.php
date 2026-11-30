@@ -13,16 +13,11 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Lorisleiva\Actions\Concerns\AsAction;
 
-/**
- * Update the status of a shipment.
- */
 final class UpdateShipmentStatus
 {
     use AsAction;
 
     /**
-     * Update the status of a shipment.
-     *
      * @param  array<string, mixed>  $metadata
      */
     public function handle(
@@ -46,7 +41,6 @@ final class UpdateShipmentStatus
                 'status' => $nextStatus,
             ]);
 
-            // Update timestamp fields based on status
             if ($shipment->status instanceof Shipped && $shipment->shipped_at === null) {
                 $shipment->shipped_at = CarbonImmutable::now();
             }
@@ -57,7 +51,6 @@ final class UpdateShipmentStatus
 
             $shipment->save();
 
-            // Create event record
             $shipment->events()->create([
                 'carrier_event_code' => 'internal:' . $nextStatus->getValue(),
                 'normalized_status' => $nextStatus->toTrackingStatus(),

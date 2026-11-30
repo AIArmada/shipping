@@ -49,7 +49,7 @@ class ShipmentLabel extends Model implements Auditable
     }
 
     /**
-     * @return BelongsTo<Shipment, ShipmentLabel>
+     * @return BelongsTo<Shipment, $this>
      */
     public function shipment(): BelongsTo
     {
