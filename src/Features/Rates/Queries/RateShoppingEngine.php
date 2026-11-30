@@ -55,14 +55,14 @@ class RateShoppingEngine implements ShopRates
 
         // If options cannot be safely hashed (objects/resources), caching can return incorrect rates.
         if ($cacheKey === null) {
-            return $this->fetchRatesFromAllCarriers($origin, $destination, $packages, $options)->values()->all();
+            return array_values($this->fetchRatesFromAllCarriers($origin, $destination, $packages, $options)->all());
         }
 
         if ($cacheTtl > 0) {
-            return $this->cache->remember($this->cacheTags(), $cacheKey, $cacheTtl, fn (): array => $this->fetchRatesFromAllCarriers($origin, $destination, $packages, $options)->values()->all());
+            return $this->cache->remember($this->cacheTags(), $cacheKey, $cacheTtl, fn (): array => array_values($this->fetchRatesFromAllCarriers($origin, $destination, $packages, $options)->all()));
         }
 
-        return $this->fetchRatesFromAllCarriers($origin, $destination, $packages, $options)->values()->all();
+        return array_values($this->fetchRatesFromAllCarriers($origin, $destination, $packages, $options)->all());
     }
 
     /**
@@ -305,7 +305,7 @@ class RateShoppingEngine implements ShopRates
     }
 
     /**
-     * @return array<int, string>
+     * @return list<string>
      */
     protected function cacheTags(): array
     {

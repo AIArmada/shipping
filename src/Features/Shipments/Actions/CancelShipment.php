@@ -94,7 +94,7 @@ final class CancelShipment
             }
 
             return DB::transaction(function () use ($shipment, $reason) {
-                $shipment = Shipment::query()->lockForUpdate()->findOrFail($shipment->getKey());
+                $shipment = Shipment::query()->lockForUpdate()->whereKey($shipment->getKey())->firstOrFail();
 
                 if (! $shipment->isCancellable()) {
                     throw new ShipmentNotCancellableException($shipment->reference, $shipment->status->getValue());

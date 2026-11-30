@@ -119,12 +119,12 @@ final readonly class ReadShipmentStatistics implements ShipmentStatistics
             ->toBase()
             ->get();
 
-        return $rows->map(static fn (object $row): array => [
+        return array_values($rows->map(static fn (object $row): array => [
             'carrier' => (string) $row->carrier_code,
             'delivered' => (int) $row->delivered_count,
             'inTransit' => (int) $row->in_transit_count,
             'exceptions' => (int) $row->exceptions_count,
-        ])->values()->all();
+        ])->all());
     }
 
     /**

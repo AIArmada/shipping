@@ -174,7 +174,7 @@ class ShippingZoneResolver implements ZoneRateReader
         $candidates = $query->get();
 
         $strategy = $this->resolveStrategy();
-        $matched = $strategy->resolve($address, $candidates->map(fn (ShippingZone $zone) => $zone->toCandidate())->values()->all());
+        $matched = $strategy->resolve($address, array_values($candidates->map(fn (ShippingZone $zone) => $zone->toCandidate())->all()));
         $byId = $candidates->keyBy('id');
 
         foreach ($matched as $id) {

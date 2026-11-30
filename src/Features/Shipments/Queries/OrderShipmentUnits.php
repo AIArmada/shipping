@@ -56,7 +56,9 @@ final class OrderShipmentUnits
             }
 
             if (PackageUnit::componentsOf($item) === []) {
-                if ($lines->count() !== 1 || $lines->first()->package_unit_ordinal !== null || $lines->first()->quantity !== $item->quantity) {
+                $line = $lines->first();
+
+                if ($lines->count() !== 1 || $line === null || $line->package_unit_ordinal !== null || $line->quantity !== $item->quantity) {
                     throw new DomainException('The shipment must contain the full quantity of the order line.');
                 }
 

@@ -105,12 +105,12 @@ class ShippingManager
         );
         $configuredDrivers = array_values(array_filter(
             $configuredDrivers,
-            static fn (string $driver): bool => $driver !== 'default',
+            static fn (int | string $driver): bool => is_string($driver) && $driver !== 'default',
         ));
 
         $customDrivers = array_keys($this->customCreators);
 
-        return array_unique(array_merge($configuredDrivers, $customDrivers));
+        return array_values(array_unique(array_merge($configuredDrivers, $customDrivers)));
     }
 
     /**

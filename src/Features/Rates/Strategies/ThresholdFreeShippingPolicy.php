@@ -69,7 +69,7 @@ class ThresholdFreeShippingPolicy implements FreeShippingPolicyInterface
         if (method_exists($subtotal, 'getMinorAmount')) {
             $minorAmount = $subtotal->getMinorAmount();
 
-            return method_exists($minorAmount, 'toInt')
+            return is_object($minorAmount) && method_exists($minorAmount, 'toInt')
                 ? $minorAmount->toInt()
                 : (int) $minorAmount;
         }
@@ -84,7 +84,7 @@ class ThresholdFreeShippingPolicy implements FreeShippingPolicyInterface
             if (is_object($result) && method_exists($result, 'getMinorAmount')) {
                 $minorAmount = $result->getMinorAmount();
 
-                return method_exists($minorAmount, 'toInt')
+                return is_object($minorAmount) && method_exists($minorAmount, 'toInt')
                     ? $minorAmount->toInt()
                     : (int) $minorAmount;
             }

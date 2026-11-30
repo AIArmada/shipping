@@ -35,7 +35,7 @@ final class CalculateShippingRate implements CalculateRates
             return $driver->getRates($origin, $destination, $packages, $options);
         }
 
-        $rates = collect();
+        $rates = [];
 
         foreach ($this->shippingManager->getAvailableDrivers() as $carrierName) {
             try {
@@ -46,7 +46,7 @@ final class CalculateShippingRate implements CalculateRates
                 }
 
                 $carrierRates = $driver->getRates($origin, $destination, $packages, $options);
-                $rates = $rates->merge($carrierRates);
+                $rates = [...$rates, ...$carrierRates];
             } catch (Throwable $e) {
                 report($e);
 
@@ -54,6 +54,6 @@ final class CalculateShippingRate implements CalculateRates
             }
         }
 
-        return $rates->sortBy('rate')->values()->all();
+        return array_values(collect($rates)->sortBy('rate')->all());
     }
 }

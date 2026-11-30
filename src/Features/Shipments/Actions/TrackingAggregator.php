@@ -67,7 +67,7 @@ class TrackingAggregator
         $trackingData = $driver->track($shipment->tracking_number);
 
         return DB::transaction(function () use ($shipment, $trackingData): Shipment {
-            $locked = Shipment::query()->lockForUpdate()->findOrFail($shipment->getKey());
+            $locked = Shipment::query()->lockForUpdate()->whereKey($shipment->getKey())->firstOrFail();
 
             if ($locked->tracking_number !== $shipment->tracking_number || $locked->carrier_code !== $shipment->carrier_code) {
                 return $locked;

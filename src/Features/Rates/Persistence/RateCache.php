@@ -21,8 +21,8 @@ final class RateCache
 
     /**
      * @param  list<string>  $tags
-     * @param  Closure(): array<int, RateQuoteData>  $load
-     * @return array<int, RateQuoteData>
+     * @param  Closure(): list<RateQuoteData>  $load
+     * @return list<RateQuoteData>
      */
     public function remember(array $tags, string $key, int $ttl, Closure $load): array
     {
@@ -41,7 +41,7 @@ final class RateCache
         $key .= ':' . $configuration;
 
         if ($repository->getStore() instanceof TaggableStore) {
-            return $repository->tags($tags)->remember($key, $ttl, $load);
+            return array_values($repository->tags($tags)->remember($key, $ttl, $load));
         }
 
         $generationKey = $this->generationKey($tags);
@@ -56,7 +56,7 @@ final class RateCache
             return $load();
         }
 
-        return $repository->remember($key . ':' . $generation, $ttl, $load);
+        return array_values($repository->remember($key . ':' . $generation, $ttl, $load));
     }
 
     /** @param list<string> $tags */

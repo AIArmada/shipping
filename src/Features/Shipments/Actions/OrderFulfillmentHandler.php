@@ -167,7 +167,7 @@ final class OrderFulfillmentHandler implements FulfillmentHandler
                     origin: $this->getOriginAddressForOrder($order, $shipmentData),
                     destination: $destinationAddress,
                     items: $items,
-                    packages: $parcels,
+                    packages: array_values($parcels),
                     declaredValue: $hasPackages ? $this->declaredValue($order, $items) : $order->grand_total,
                     currency: $order->currency,
                     metadata: [
