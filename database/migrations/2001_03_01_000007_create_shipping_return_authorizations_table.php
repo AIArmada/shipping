@@ -19,12 +19,12 @@ return new class extends Migration
             $table->nullableUuidMorphs('owner');
 
             $table->string('rma_number')->unique();
-            $table->foreignUuid('original_shipment_id')->nullable();
+            $table->foreignUuid('original_shipment_id')->nullable()->index();
             $table->foreignUuid('order_item_id')->nullable();
             $table->unsignedInteger('package_unit_ordinal')->nullable();
 
             $table->string('order_reference')->nullable();
-            $table->foreignUuid('customer_id')->nullable();
+            $table->foreignUuid('customer_id')->nullable()->index();
 
             $table->string('status', 50)->default('pending');
             $table->string('type', 50);
