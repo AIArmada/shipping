@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AIArmada\Shipping\Features\Shipments\Actions;
 
 use AIArmada\CommerceSupport\Support\OwnerContext;
+use AIArmada\CommerceSupport\Support\OwnerScopeConfigFactory;
 use AIArmada\CommerceSupport\Support\OwnerWriteGuard;
 use AIArmada\Shipping\Features\Shipments\Api\ManageManualShipment;
 use AIArmada\Shipping\Features\Shipments\Events\ShipmentCreated;
@@ -25,7 +26,7 @@ final class WriteManualShipment implements ManageManualShipment
             $shipment = new Shipment($this->fields($data));
             $shipment->setAttribute('status', Pending::class);
 
-            if ((bool) config('shipping.features.owner.enabled', false)) {
+            if (OwnerScopeConfigFactory::fromConfig('shipping.owner')->enabled) {
                 $owner = OwnerContext::resolve();
                 OwnerContext::assertResolvedOrExplicitGlobal($owner, 'Shipment creation requires an owner context.');
                 $shipment->forceFill(['owner_id' => $owner?->getKey(), 'owner_type' => $owner?->getMorphClass()]);
@@ -76,7 +77,7 @@ final class WriteManualShipment implements ManageManualShipment
 
     private function lock(string $id): Shipment
     {
-        if ((bool) config('shipping.features.owner.enabled', false)) {
+        if (OwnerScopeConfigFactory::fromConfig('shipping.owner')->enabled) {
             OwnerWriteGuard::findOrFailForOwner(Shipment::class, $id);
         }
 

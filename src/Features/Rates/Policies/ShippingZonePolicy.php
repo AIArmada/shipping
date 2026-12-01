@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AIArmada\Shipping\Features\Rates\Policies;
 
 use AIArmada\CommerceSupport\Support\Filament\OwnerUiScope;
+use AIArmada\CommerceSupport\Support\OwnerScopeConfigFactory;
 use AIArmada\Shipping\Features\Rates\Models\ShippingZone;
 use Illuminate\Auth\Access\HandlesAuthorization;
 use Illuminate\Contracts\Auth\Access\Authorizable;
@@ -35,7 +36,7 @@ class ShippingZonePolicy
      */
     public function view(Authenticatable $user, ShippingZone $zone): bool
     {
-        if (! (bool) config('shipping.features.owner.enabled', false)) {
+        if (! OwnerScopeConfigFactory::fromConfig('shipping.owner')->enabled) {
             return $this->hasPermission($user, 'shipping.zones.view');
         }
 
@@ -48,7 +49,7 @@ class ShippingZonePolicy
     public function create(Authenticatable $user): bool
     {
         return $this->hasPermission($user, 'shipping.zones.create')
-            && (! (bool) config('shipping.features.owner.enabled', false) || OwnerUiScope::canCreate(ShippingZone::class));
+            && (! OwnerScopeConfigFactory::fromConfig('shipping.owner')->enabled || OwnerUiScope::canCreate(ShippingZone::class));
     }
 
     /**
@@ -63,7 +64,7 @@ class ShippingZonePolicy
             return false;
         }
 
-        if ((bool) config('shipping.features.owner.enabled', false)) {
+        if (OwnerScopeConfigFactory::fromConfig('shipping.owner')->enabled) {
             return OwnerUiScope::canMutateRecord($zone);
         }
 
@@ -92,7 +93,7 @@ class ShippingZonePolicy
             return false;
         }
 
-        if ((bool) config('shipping.features.owner.enabled', false)) {
+        if (OwnerScopeConfigFactory::fromConfig('shipping.owner')->enabled) {
             return OwnerUiScope::canMutateRecord($zone);
         }
 
@@ -111,7 +112,7 @@ class ShippingZonePolicy
             return false;
         }
 
-        if ((bool) config('shipping.features.owner.enabled', false)) {
+        if (OwnerScopeConfigFactory::fromConfig('shipping.owner')->enabled) {
             return OwnerUiScope::canMutateRecord($zone);
         }
 

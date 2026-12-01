@@ -9,6 +9,7 @@ use AIArmada\CommerceSupport\Support\AbsoluteHttpUrl;
 use AIArmada\CommerceSupport\Support\EloquentRecordReference;
 use AIArmada\CommerceSupport\Support\FileSignature;
 use AIArmada\CommerceSupport\Support\OwnerContext;
+use AIArmada\CommerceSupport\Support\OwnerScopeConfigFactory;
 use AIArmada\CommerceSupport\Support\OwnerWriteGuard;
 use AIArmada\Shipping\Features\Shipments\Api\PrintableLabel;
 use AIArmada\Shipping\Features\Shipments\Models\Shipment;
@@ -26,7 +27,7 @@ final readonly class IssuePrintableLabel implements PrintableLabel
             throw new AuthorizationException('Printing a shipping label requires an authenticated user.');
         }
 
-        $shipment = (bool) config('shipping.features.owner.enabled', false)
+        $shipment = OwnerScopeConfigFactory::fromConfig('shipping.owner')->enabled
             ? OwnerWriteGuard::findOrFailForOwner(Shipment::class, $shipmentId)
             : Shipment::query()->findOrFail($shipmentId);
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AIArmada\Shipping\Features\Rates\Policies;
 
 use AIArmada\CommerceSupport\Support\Filament\OwnerUiScope;
+use AIArmada\CommerceSupport\Support\OwnerScopeConfigFactory;
 use AIArmada\Shipping\Features\Rates\Models\ShippingRate;
 use AIArmada\Shipping\Features\Rates\Models\ShippingZone;
 use Illuminate\Contracts\Auth\Access\Authorizable;
@@ -53,7 +54,7 @@ final class ShippingRatePolicy
     private function canManageRates(Authenticatable $user): bool
     {
         return $this->hasPermission($user, 'shipping.zones.manage-rates')
-            && (! (bool) config('shipping.features.owner.enabled', false) || OwnerUiScope::canCreate(ShippingZone::class));
+            && (! OwnerScopeConfigFactory::fromConfig('shipping.owner')->enabled || OwnerUiScope::canCreate(ShippingZone::class));
     }
 
     private function hasPermission(Authenticatable $user, string $permission): bool

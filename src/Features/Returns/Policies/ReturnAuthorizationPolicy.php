@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AIArmada\Shipping\Features\Returns\Policies;
 
 use AIArmada\CommerceSupport\Support\Filament\OwnerUiScope;
+use AIArmada\CommerceSupport\Support\OwnerScopeConfigFactory;
 use AIArmada\Shipping\Features\Returns\Models\ReturnAuthorization;
 use Illuminate\Auth\Access\HandlesAuthorization;
 use Illuminate\Contracts\Auth\Access\Authorizable;
@@ -35,7 +36,7 @@ class ReturnAuthorizationPolicy
      */
     public function view(Authenticatable $user, ReturnAuthorization $rma): bool
     {
-        if (! (bool) config('shipping.features.owner.enabled', false)) {
+        if (! OwnerScopeConfigFactory::fromConfig('shipping.owner')->enabled) {
             return $this->hasPermission($user, 'shipping.returns.view');
         }
 
@@ -48,7 +49,7 @@ class ReturnAuthorizationPolicy
     public function create(Authenticatable $user): bool
     {
         return $this->hasPermission($user, 'shipping.returns.create')
-            && (! (bool) config('shipping.features.owner.enabled', false) || OwnerUiScope::canCreate(ReturnAuthorization::class));
+            && (! OwnerScopeConfigFactory::fromConfig('shipping.owner')->enabled || OwnerUiScope::canCreate(ReturnAuthorization::class));
     }
 
     /**
@@ -67,7 +68,7 @@ class ReturnAuthorizationPolicy
             return false;
         }
 
-        if ((bool) config('shipping.features.owner.enabled', false)) {
+        if (OwnerScopeConfigFactory::fromConfig('shipping.owner')->enabled) {
             return OwnerUiScope::canMutateRecord($rma);
         }
 
@@ -90,7 +91,7 @@ class ReturnAuthorizationPolicy
             return false;
         }
 
-        if ((bool) config('shipping.features.owner.enabled', false)) {
+        if (OwnerScopeConfigFactory::fromConfig('shipping.owner')->enabled) {
             return OwnerUiScope::canMutateRecord($rma);
         }
 
@@ -113,7 +114,7 @@ class ReturnAuthorizationPolicy
             return false;
         }
 
-        if ((bool) config('shipping.features.owner.enabled', false)) {
+        if (OwnerScopeConfigFactory::fromConfig('shipping.owner')->enabled) {
             return OwnerUiScope::canMutateRecord($rma);
         }
 
@@ -136,7 +137,7 @@ class ReturnAuthorizationPolicy
             return false;
         }
 
-        if ((bool) config('shipping.features.owner.enabled', false)) {
+        if (OwnerScopeConfigFactory::fromConfig('shipping.owner')->enabled) {
             return OwnerUiScope::canMutateRecord($rma);
         }
 
@@ -159,7 +160,7 @@ class ReturnAuthorizationPolicy
             return false;
         }
 
-        if ((bool) config('shipping.features.owner.enabled', false)) {
+        if (OwnerScopeConfigFactory::fromConfig('shipping.owner')->enabled) {
             return OwnerUiScope::canMutateRecord($rma);
         }
 
@@ -182,7 +183,7 @@ class ReturnAuthorizationPolicy
             return false;
         }
 
-        if ((bool) config('shipping.features.owner.enabled', false)) {
+        if (OwnerScopeConfigFactory::fromConfig('shipping.owner')->enabled) {
             return OwnerUiScope::canMutateRecord($rma);
         }
 

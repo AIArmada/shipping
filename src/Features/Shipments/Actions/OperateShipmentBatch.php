@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AIArmada\Shipping\Features\Shipments\Actions;
 
+use AIArmada\CommerceSupport\Support\OwnerScopeConfigFactory;
 use AIArmada\CommerceSupport\Support\OwnerWriteGuard;
 use AIArmada\Shipping\Features\Shipments\Api\BulkShipmentOperations;
 use AIArmada\Shipping\Features\Shipments\Api\ShipmentBatchResult;
@@ -45,7 +46,7 @@ final readonly class OperateShipmentBatch implements BulkShipmentOperations
 
         foreach (array_unique($shipmentIds) as $id) {
             try {
-                $shipment = (bool) config('shipping.features.owner.enabled', false)
+                $shipment = OwnerScopeConfigFactory::fromConfig('shipping.owner')->enabled
                     ? OwnerWriteGuard::findOrFailForOwner(Shipment::class, $id)
                     : Shipment::query()->findOrFail($id);
 

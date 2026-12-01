@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AIArmada\Shipping\Features\Returns\Actions;
 
 use AIArmada\CommerceSupport\Support\OwnerContext;
+use AIArmada\CommerceSupport\Support\OwnerScopeConfigFactory;
 use AIArmada\CommerceSupport\Support\OwnerWriteGuard;
 use AIArmada\Shipping\Features\Returns\Api\ManageReturnAuthorization;
 use AIArmada\Shipping\Features\Returns\Models\ReturnAuthorization;
@@ -24,7 +25,7 @@ final class WriteReturnAuthorization implements ManageReturnAuthorization
     {
         $record = new ReturnAuthorization(array_intersect_key($data, array_flip(self::FIELDS)));
 
-        if ((bool) config('shipping.features.owner.enabled', false)) {
+        if (OwnerScopeConfigFactory::fromConfig('shipping.owner')->enabled) {
             $owner = OwnerContext::resolve();
             OwnerContext::assertResolvedOrExplicitGlobal($owner, 'Return creation requires an owner context.');
             $record->forceFill(['owner_id' => $owner?->getKey(), 'owner_type' => $owner?->getMorphClass()]);
@@ -92,7 +93,7 @@ final class WriteReturnAuthorization implements ManageReturnAuthorization
 
     private function lock(string $id): ReturnAuthorization
     {
-        if ((bool) config('shipping.features.owner.enabled', false)) {
+        if (OwnerScopeConfigFactory::fromConfig('shipping.owner')->enabled) {
             OwnerWriteGuard::findOrFailForOwner(ReturnAuthorization::class, $id);
         }
 

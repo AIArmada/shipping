@@ -66,12 +66,10 @@ published file. `weight_unit` is a literal `'g'`.
 ## Owner Scoping (Multi-Tenancy)
 
 ```php
-'features' => [
-    'owner' => [
-        'enabled' => env('SHIPPING_OWNER_ENABLED', false),
-        'include_global' => env('SHIPPING_OWNER_INCLUDE_GLOBAL', false),
-        'auto_assign_on_create' => env('SHIPPING_OWNER_AUTO_ASSIGN_ON_CREATE', true),
-    ],
+'owner' => [
+    'enabled' => env('SHIPPING_OWNER_ENABLED'),
+    'include_global' => env('SHIPPING_OWNER_INCLUDE_GLOBAL'),
+    'auto_assign_on_create' => env('SHIPPING_OWNER_AUTO_ASSIGN_ON_CREATE'),
 ],
 ```
 
@@ -172,7 +170,7 @@ Shipping::extend('jnt', function ($container) {
 
 The strategy key must identify a strategy registered in `ZoneResolutionStrategyRegistry`; `geo` is registered by default.
 
-Zone candidates are owner-scoped via `forOwner()` with `shipping.features.owner.include_global` when owner mode is enabled. `AddressData` requires `name`, `phone`, `line1`, and `postcode`:
+Zone candidates are owner-scoped via `forOwner()` with `shipping.owner.include_global` when owner mode is enabled. `AddressData` requires `name`, `phone`, `line1`, and `postcode`:
 
 ```php
 use AIArmada\Shipping\Data\AddressData;

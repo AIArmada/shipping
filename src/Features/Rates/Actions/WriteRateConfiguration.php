@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AIArmada\Shipping\Features\Rates\Actions;
 
 use AIArmada\CommerceSupport\Support\OwnerContext;
+use AIArmada\CommerceSupport\Support\OwnerScopeConfigFactory;
 use AIArmada\CommerceSupport\Support\OwnerWriteGuard;
 use AIArmada\Shipping\Features\Rates\Api\ManageRateConfiguration;
 use AIArmada\Shipping\Features\Rates\Models\ShippingRate;
@@ -22,7 +23,7 @@ final class WriteRateConfiguration implements ManageRateConfiguration
 
         $zone = new ShippingZone($data);
 
-        if ((bool) config('shipping.features.owner.enabled', false)) {
+        if (OwnerScopeConfigFactory::fromConfig('shipping.owner')->enabled) {
             $owner = OwnerContext::resolve();
             OwnerContext::assertResolvedOrExplicitGlobal($owner, 'Shipping zone creation requires an owner context.');
             $zone->forceFill(['owner_id' => $owner?->getKey(), 'owner_type' => $owner?->getMorphClass()]);
@@ -129,7 +130,7 @@ final class WriteRateConfiguration implements ManageRateConfiguration
 
     private function zone(string $id): ShippingZone
     {
-        if ((bool) config('shipping.features.owner.enabled', false)) {
+        if (OwnerScopeConfigFactory::fromConfig('shipping.owner')->enabled) {
             OwnerWriteGuard::findOrFailForOwner(ShippingZone::class, $id);
         }
 

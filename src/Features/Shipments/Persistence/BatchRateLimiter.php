@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AIArmada\Shipping\Features\Shipments\Persistence;
 
 use AIArmada\CommerceSupport\Support\OwnerContext;
+use AIArmada\CommerceSupport\Support\OwnerScopeConfigFactory;
 use AIArmada\CommerceSupport\Support\OwnerScopeKey;
 use Closure;
 use Illuminate\Support\Facades\RateLimiter;
@@ -140,7 +141,7 @@ final class BatchRateLimiter
 
     protected function ownerSegment(): string
     {
-        if (! (bool) config('shipping.features.owner.enabled', false)) {
+        if (! OwnerScopeConfigFactory::fromConfig('shipping.owner')->enabled) {
             return OwnerScopeKey::GLOBAL;
         }
 

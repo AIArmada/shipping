@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AIArmada\Shipping\Features\Rates\Queries;
 
 use AIArmada\CommerceSupport\Support\OwnerContext;
+use AIArmada\CommerceSupport\Support\OwnerScopeConfigFactory;
 use AIArmada\CommerceSupport\Support\OwnerScopeKey;
 use AIArmada\CommerceSupport\Support\OwnerScopeOverride;
 use AIArmada\Shipping\Contracts\RateSelectionStrategyInterface;
@@ -178,7 +179,7 @@ class RateShoppingEngine implements ShopRates
         }
 
         // If options are not concurrency-safe (contain objects/resources), fall back to sequential calls.
-        if ((bool) config('shipping.features.owner.enabled', false)
+        if (OwnerScopeConfigFactory::fromConfig('shipping.owner')->enabled
             || OwnerContext::hasOverride()
             || OwnerScopeOverride::suppressIncludeGlobal()
             || ! $this->isConcurrencySafe($options)) {
@@ -309,7 +310,7 @@ class RateShoppingEngine implements ShopRates
      */
     protected function cacheTags(): array
     {
-        if (! (bool) config('shipping.features.owner.enabled', false)) {
+        if (! OwnerScopeConfigFactory::fromConfig('shipping.owner')->enabled) {
             return ['shipping', 'shipping:rates'];
         }
 
@@ -366,8 +367,8 @@ class RateShoppingEngine implements ShopRates
 
         return 'shipping:rates:list:' . md5(serialize([
             'owner' => $this->ownerScopeKey(),
-            'owner_enabled' => (bool) config('shipping.features.owner.enabled', false),
-            'include_global' => ! OwnerScopeOverride::suppressIncludeGlobal() && (bool) config('shipping.features.owner.include_global', false),
+            'owner_enabled' => OwnerScopeConfigFactory::fromConfig('shipping.owner')->enabled,
+            'include_global' => ! OwnerScopeOverride::suppressIncludeGlobal() && OwnerScopeConfigFactory::fromConfig('shipping.owner')->includeGlobal,
             'origin' => $origin->toArray(),
             'destination' => $destination->toArray(),
             'packages' => array_map(
@@ -380,7 +381,7 @@ class RateShoppingEngine implements ShopRates
 
     private function ownerScopeKey(): string
     {
-        if (! (bool) config('shipping.features.owner.enabled', false)) {
+        if (! OwnerScopeConfigFactory::fromConfig('shipping.owner')->enabled) {
             return OwnerScopeKey::GLOBAL;
         }
 

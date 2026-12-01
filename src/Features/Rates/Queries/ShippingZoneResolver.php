@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AIArmada\Shipping\Features\Rates\Queries;
 
 use AIArmada\CommerceSupport\Support\OwnerContext;
+use AIArmada\CommerceSupport\Support\OwnerScopeConfigFactory;
 use AIArmada\CommerceSupport\Support\OwnerScopeOverride;
 use AIArmada\Shipping\Contracts\ZoneRateReader;
 use AIArmada\Shipping\Contracts\ZoneResolutionStrategyInterface;
@@ -201,7 +202,7 @@ class ShippingZoneResolver implements ZoneRateReader
     {
         $this->assertCompleteOwnerTuple($ownerId, $ownerType);
 
-        if (! config('shipping.features.owner.enabled', false)) {
+        if (! OwnerScopeConfigFactory::fromConfig('shipping.owner')->enabled) {
             return $query;
         }
 
@@ -215,7 +216,7 @@ class ShippingZoneResolver implements ZoneRateReader
     {
         $this->assertCompleteOwnerTuple($ownerId, $ownerType);
 
-        if (config('shipping.features.owner.enabled', false)) {
+        if (OwnerScopeConfigFactory::fromConfig('shipping.owner')->enabled) {
             $owner = $this->resolveOwner($ownerId, $ownerType);
 
             $ownerId = $owner?->getKey();
@@ -234,7 +235,7 @@ class ShippingZoneResolver implements ZoneRateReader
             'longitude' => $address->longitude,
             'owner_id' => $ownerId,
             'owner_type' => $ownerType,
-            'owner_enabled' => (bool) config('shipping.features.owner.enabled', false),
+            'owner_enabled' => OwnerScopeConfigFactory::fromConfig('shipping.owner')->enabled,
             'include_global' => $this->includesGlobal(),
             'strategy' => config('shipping.zone_resolution.strategy', 'geo'),
         ]));
@@ -243,7 +244,7 @@ class ShippingZoneResolver implements ZoneRateReader
     private function includesGlobal(): bool
     {
         return ! OwnerScopeOverride::suppressIncludeGlobal()
-            && (bool) config('shipping.features.owner.include_global', false);
+            && OwnerScopeConfigFactory::fromConfig('shipping.owner')->includeGlobal;
     }
 
     private function assertCompleteOwnerTuple(?string $ownerId, ?string $ownerType): void

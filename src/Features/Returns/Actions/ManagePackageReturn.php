@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AIArmada\Shipping\Features\Returns\Actions;
 
+use AIArmada\CommerceSupport\Support\OwnerScopeConfigFactory;
 use AIArmada\CommerceSupport\Support\OwnerWriteGuard;
 use AIArmada\Shipping\Features\Returns\Api\PackageReturnWorkflow;
 use AIArmada\Shipping\Features\Returns\Models\ReturnAuthorization;
@@ -34,7 +35,7 @@ final readonly class ManagePackageReturn implements PackageReturnWorkflow
 
     private function authorization(string $id): ReturnAuthorization
     {
-        return (bool) config('shipping.features.owner.enabled', false)
+        return OwnerScopeConfigFactory::fromConfig('shipping.owner')->enabled
             ? OwnerWriteGuard::findOrFailForOwner(ReturnAuthorization::class, $id)
             : ReturnAuthorization::query()->findOrFail($id);
     }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AIArmada\Shipping\Features\Shipments\Actions;
 
+use AIArmada\CommerceSupport\Support\OwnerScopeConfigFactory;
 use AIArmada\CommerceSupport\Support\OwnerWriteGuard;
 use AIArmada\Shipping\Features\Shipments\Api\ShipmentOperations;
 use AIArmada\Shipping\Features\Shipments\Models\Shipment;
@@ -34,7 +35,7 @@ final class OperateStoredShipment implements ShipmentOperations
 
     private function resolve(string $shipmentId): Shipment
     {
-        return (bool) config('shipping.features.owner.enabled', false)
+        return OwnerScopeConfigFactory::fromConfig('shipping.owner')->enabled
             ? OwnerWriteGuard::findOrFailForOwner(Shipment::class, $shipmentId)
             : Shipment::query()->findOrFail($shipmentId);
     }

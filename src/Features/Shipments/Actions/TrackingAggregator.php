@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AIArmada\Shipping\Features\Shipments\Actions;
 
+use AIArmada\CommerceSupport\Support\OwnerScopeConfigFactory;
 use AIArmada\Shipping\Contracts\StatusMapperInterface;
 use AIArmada\Shipping\Data\DriverCapability;
 use AIArmada\Shipping\Data\TrackingEventData;
@@ -122,10 +123,10 @@ class TrackingAggregator
 
         $query = Shipment::query();
 
-        if (config('shipping.features.owner.enabled', false)) {
+        if (OwnerScopeConfigFactory::fromConfig('shipping.owner')->enabled) {
             $query->forOwner(
                 $owner,
-                includeGlobal: (bool) config('shipping.features.owner.include_global', false),
+                includeGlobal: OwnerScopeConfigFactory::fromConfig('shipping.owner')->includeGlobal,
             );
         }
 

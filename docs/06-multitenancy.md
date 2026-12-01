@@ -139,7 +139,7 @@ class GenerateShippingManifestJob implements ShouldQueue
 use AIArmada\CommerceSupport\Contracts\OwnerResolverInterface;
 
 it('scopes shipments to owner', function () {
-    config(['shipping.features.owner.enabled' => true]);
+    config(['shipping.owner.enabled' => true]);
 
     $teamA = Team::factory()->create();
     $teamB = Team::factory()->create();

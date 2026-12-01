@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AIArmada\Shipping\Features\Returns\Actions;
 
+use AIArmada\CommerceSupport\Support\OwnerScopeConfigFactory;
 use AIArmada\CommerceSupport\Support\OwnerWriteGuard;
 use AIArmada\Shipping\Features\Returns\Api\RejectReturn;
 use AIArmada\Shipping\Features\Returns\Models\ReturnAuthorization;
@@ -17,7 +18,7 @@ final class RejectReturnAuthorization implements RejectReturn
     public function execute(string $authorizationId, string $reason, ?string $actorId = null): string
     {
         return DB::transaction(function () use ($authorizationId, $reason, $actorId): string {
-            if ((bool) config('shipping.features.owner.enabled', false)) {
+            if (OwnerScopeConfigFactory::fromConfig('shipping.owner')->enabled) {
                 OwnerWriteGuard::findOrFailForOwner(ReturnAuthorization::class, $authorizationId);
             }
 

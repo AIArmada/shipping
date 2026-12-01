@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AIArmada\Shipping\Features\Shipments\Actions;
 
 use AIArmada\CommerceSupport\Support\OwnerContext;
+use AIArmada\CommerceSupport\Support\OwnerScopeConfigFactory;
 use AIArmada\Orders\Models\Order;
 use AIArmada\Orders\Support\PackageUnit;
 use AIArmada\Shipping\Data\ShipmentData;
@@ -26,11 +27,11 @@ final class CreateShipment
         return DB::transaction(function () use ($data, $ownerId, $ownerType): Shipment {
             $resolvedOwner = OwnerContext::resolve();
 
-            if (config('shipping.features.owner.enabled', false) && $resolvedOwner === null) {
+            if (OwnerScopeConfigFactory::fromConfig('shipping.owner')->enabled && $resolvedOwner === null) {
                 throw new AuthorizationException('Owner context is required when shipping owner scoping is enabled.');
             }
 
-            if (config('shipping.features.owner.enabled', false) && ($ownerId !== null || $ownerType !== null)) {
+            if (OwnerScopeConfigFactory::fromConfig('shipping.owner')->enabled && ($ownerId !== null || $ownerType !== null)) {
                 if ($resolvedOwner === null) {
                     throw new AuthorizationException('Cannot assign an owner without an owner context.');
                 }
@@ -66,10 +67,10 @@ final class CreateShipment
             ]);
 
             $shipment->forceFill([
-                'owner_type' => config('shipping.features.owner.enabled', false)
+                'owner_type' => OwnerScopeConfigFactory::fromConfig('shipping.owner')->enabled
                     ? ($resolvedOwner?->getMorphClass() ?? $ownerType)
                     : $ownerType,
-                'owner_id' => config('shipping.features.owner.enabled', false)
+                'owner_id' => OwnerScopeConfigFactory::fromConfig('shipping.owner')->enabled
                     ? ($resolvedOwner?->getKey() ?? $ownerId)
                     : $ownerId,
             ]);

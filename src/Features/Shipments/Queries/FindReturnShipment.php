@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AIArmada\Shipping\Features\Shipments\Queries;
 
+use AIArmada\CommerceSupport\Support\OwnerScopeConfigFactory;
 use AIArmada\CommerceSupport\Support\OwnerWriteGuard;
 use AIArmada\Orders\Models\Order;
 use AIArmada\Orders\Support\PackageUnit;
@@ -71,7 +72,7 @@ final readonly class FindReturnShipment implements ReadReturnShipment
 
     private function shipment(string $id): Shipment
     {
-        return (bool) config('shipping.features.owner.enabled', false)
+        return OwnerScopeConfigFactory::fromConfig('shipping.owner')->enabled
             ? OwnerWriteGuard::findOrFailForOwner(Shipment::class, $id)
             : Shipment::query()->findOrFail($id);
     }

@@ -6,6 +6,7 @@ namespace AIArmada\Shipping\Features\Shipments\Queries;
 
 use AIArmada\CommerceSupport\Support\OwnerContext;
 use AIArmada\CommerceSupport\Support\OwnerScope;
+use AIArmada\CommerceSupport\Support\OwnerScopeConfigFactory;
 use AIArmada\CommerceSupport\Support\OwnerScopeOverride;
 use AIArmada\Shipping\Features\Shipments\Api\ShipmentStatistics;
 use AIArmada\Shipping\Features\Shipments\Models\Shipment;
@@ -134,14 +135,14 @@ final readonly class ReadShipmentStatistics implements ShipmentStatistics
     {
         $query = Shipment::query()->withoutGlobalScope(OwnerScope::class);
 
-        if ((bool) config('shipping.features.owner.enabled', false)) {
+        if (OwnerScopeConfigFactory::fromConfig('shipping.owner')->enabled) {
             $owner = OwnerContext::resolve();
 
             if ($owner === null && ! OwnerContext::isExplicitGlobal()) {
                 return $query->whereRaw('0 = 1');
             }
 
-            $query->forOwner($owner, includeGlobal: ! OwnerScopeOverride::suppressIncludeGlobal() && (bool) config('shipping.features.owner.include_global', false));
+            $query->forOwner($owner, includeGlobal: ! OwnerScopeOverride::suppressIncludeGlobal() && OwnerScopeConfigFactory::fromConfig('shipping.owner')->includeGlobal);
         }
 
         return $query;

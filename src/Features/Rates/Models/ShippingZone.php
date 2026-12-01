@@ -48,7 +48,7 @@ class ShippingZone extends Model implements Auditable
     use HasUuids;
     use LogsCommerceActivity;
 
-    protected static string $ownerScopeConfigKey = 'shipping.features.owner';
+    protected static string $ownerScopeConfigKey = 'shipping.owner';
 
     public $incrementing = false;
 
