@@ -21,10 +21,6 @@ final readonly class ShipmentOperationWriter
             throw new InvalidArgumentException('Shipment must be persisted before recording an operation.');
         }
 
-        // Check-then-insert runs inside a locked transaction so concurrent
-        // callers serialize instead of double-creating pending rows. A unique
-        // index is intentionally not used: repeat operations legitimately
-        // produce multiple completed rows per (shipment, operation type).
         return DB::transaction(function () use ($shipment, $operationType, $reference): ShipmentOperation {
             $lockedShipment = Shipment::query()->whereKey($shipment->getKey())->lockForUpdate()->firstOrFail();
 

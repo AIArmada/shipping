@@ -52,7 +52,7 @@ final readonly class ZoneCandidateData
         }
 
         if ($this->states === null || empty($this->states)) {
-            return true; // If no states specified, match entire country
+            return true;
         }
 
         $addressState = mb_strtolower(mb_trim($address->state ?? ''));
@@ -92,8 +92,6 @@ final readonly class ZoneCandidateData
 
     private function postcodeInRange(string $postcode, string $from, string $to): bool
     {
-        // All-digit postcodes compare numerically so that '50000' does not match
-        // a '1000'-'9999' range the way lexicographic comparison would allow.
         if (ctype_digit($postcode) && ctype_digit($from) && ctype_digit($to)) {
             return (int) $postcode >= (int) $from && (int) $postcode <= (int) $to;
         }
@@ -108,7 +106,7 @@ final readonly class ZoneCandidateData
         }
 
         if ($address->latitude === null || $address->longitude === null) {
-            return false; // Cannot calculate distance without coordinates
+            return false;
         }
 
         $distance = $this->calculateDistance(
@@ -126,7 +124,7 @@ final readonly class ZoneCandidateData
      */
     private function calculateDistance(float $lat1, float $lng1, float $lat2, float $lng2): float
     {
-        $earthRadius = 6371; // km
+        $earthRadius = 6371;
 
         $dLat = deg2rad($lat2 - $lat1);
         $dLng = deg2rad($lng2 - $lng1);

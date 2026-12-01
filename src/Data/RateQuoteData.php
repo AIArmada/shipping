@@ -13,7 +13,7 @@ final readonly class RateQuoteData
     public function __construct(
         public string $carrier,
         public string $service,
-        public int $rate, // in cents
+        public int $rate,
         public string $currency,
         public int $estimatedDays,
         public ?string $estimatedDeliveryDate = null,

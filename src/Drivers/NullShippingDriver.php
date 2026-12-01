@@ -37,7 +37,7 @@ class NullShippingDriver implements ShippingDriverInterface
 
     public function supports(DriverCapability $capability): bool
     {
-        return true; // Everything "works" in the null driver
+        return true;
     }
 
     public function getAvailableMethods(): array

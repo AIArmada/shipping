@@ -13,11 +13,11 @@ final readonly class PackageData
     }
 
     public function __construct(
-        public int $weight, // in grams
-        public ?int $length = null, // in cm
+        public int $weight,
+        public ?int $length = null,
         public ?int $width = null,
         public ?int $height = null,
-        public ?int $declaredValue = null, // in cents
+        public ?int $declaredValue = null,
         public ?string $packagingType = null,
         public int $quantity = 1,
     ) {}

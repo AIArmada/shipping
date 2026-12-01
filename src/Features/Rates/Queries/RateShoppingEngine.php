@@ -54,7 +54,6 @@ class RateShoppingEngine implements ShopRates
         $cacheKey = $this->buildCacheKey($origin, $destination, $packages, $options);
         $cacheTtl = $this->config['cache_ttl'] ?? 300;
 
-        // If options cannot be safely hashed (objects/resources), caching can return incorrect rates.
         if ($cacheKey === null) {
             return array_values($this->fetchRatesFromAllCarriers($origin, $destination, $packages, $options)->all());
         }
@@ -178,7 +177,6 @@ class RateShoppingEngine implements ShopRates
             return collect();
         }
 
-        // If options are not concurrency-safe (contain objects/resources), fall back to sequential calls.
         if (OwnerScopeConfigFactory::fromConfig('shipping.owner')->enabled
             || OwnerContext::hasOverride()
             || OwnerScopeOverride::suppressIncludeGlobal()
@@ -186,8 +184,6 @@ class RateShoppingEngine implements ShopRates
             return $this->getRatesFromCarriers($carrierCodes, $origin, $destination, $packages, $options);
         }
 
-        // Avoid capturing complex objects in concurrent closures.
-        // Concurrency may fork/process-isolate and require serialization.
         $originPayload = $origin->toArray();
         $destinationPayload = $destination->toArray();
         $packagesPayload = array_map(
@@ -195,9 +191,6 @@ class RateShoppingEngine implements ShopRates
             $packages
         );
 
-        // Build concurrent tasks - one per carrier
-        // We pass primitives and re-resolve the driver in each child process
-        // to avoid serialization issues with complex driver objects
         $tasks = collect($carrierCodes)->mapWithKeys(function (string $carrierCode) use ($originPayload, $destinationPayload, $packagesPayload, $options) {
             return [
                 $carrierCode => function () use ($carrierCode, $originPayload, $destinationPayload, $packagesPayload, $options) {
@@ -232,8 +225,6 @@ class RateShoppingEngine implements ShopRates
             ];
         })->all();
 
-        // Execute all carrier calls concurrently. The timeout is enforced by the
-        // process/fork drivers; the sync driver runs tasks inline.
         $results = Concurrency::run($tasks, $this->concurrencyTimeout());
 
         $rates = collect();

@@ -159,8 +159,6 @@ class TrackingAggregator
             return $newEvents;
         }
 
-        // Fetch existing (code, occurred_at) pairs once per shipment instead of
-        // issuing one exists() query per event.
         /** @var array<string, true> $existing */
         $existing = [];
 

@@ -340,8 +340,6 @@ final class OrderFulfillmentHandler implements FulfillmentHandler
                 continue;
             }
 
-            // A mixed package can start with a non-shippable component.
-            // Count its declared value once, regardless of snapshot index.
             $key = $item->orderItemId . ':' . $item->packageUnitOrdinal;
 
             if (isset($countedUnits[$key])) {
@@ -574,8 +572,6 @@ final class OrderFulfillmentHandler implements FulfillmentHandler
         }
 
         try {
-            // Inventory locations carry no global owner scope; apply the
-            // package scoping explicitly under the order's owner context.
             $owner = OwnerContext::fromTypeAndIdOrFail($order->owner_type, $order->owner_id);
 
             $location = OwnerContext::withOwner(

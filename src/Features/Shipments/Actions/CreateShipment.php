@@ -41,8 +41,6 @@ final class CreateShipment
                 }
             }
 
-            // The owner tuple is never mass-assignable: it is force-filled here only
-            // after the mismatch guard above validated it against the context.
             $metadata = $data->metadata;
             unset($metadata['packages']);
             if ($data->packages !== []) {
@@ -108,8 +106,6 @@ final class CreateShipment
                 }
             }
 
-            // Dispatch after commit so a rolled-back transaction cannot emit a
-            // ghost waybill for a shipment that was never persisted.
             DB::afterCommit(fn (): mixed => event(new ShipmentCreated($shipment)));
 
             return $shipment->refresh();

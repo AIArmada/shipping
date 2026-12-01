@@ -36,7 +36,6 @@ final class FeatureModule implements FeatureModuleContract
         $app->bind(CalculateRates::class, CalculateShippingRate::class);
         $app->bind(ManageRateConfiguration::class, WriteRateConfiguration::class);
 
-        // Register free shipping policy registry with default threshold policy
         $app->singleton(FreeShippingPolicyRegistry::class, function ($app): FreeShippingPolicyRegistry {
             /** @var array<string, mixed> $config */
             $config = (array) $app->make('config')->get('shipping.free_shipping', []);
@@ -48,7 +47,6 @@ final class FeatureModule implements FeatureModuleContract
             return $registry;
         });
 
-        // Register zone resolution strategy registry with default geo strategy
         $app->singleton(ZoneResolutionStrategyRegistry::class, function (): ZoneResolutionStrategyRegistry {
             $registry = new ZoneResolutionStrategyRegistry;
             $registry->register(new GeoZoneResolutionStrategy);
@@ -56,7 +54,6 @@ final class FeatureModule implements FeatureModuleContract
             return $registry;
         });
 
-        // Scoped so per-request memoization cache never bleeds across Octane requests
         $app->scoped(ShippingZoneResolver::class);
         $app->bind(ZoneRateReader::class, fn (Application $app): ZoneRateReader => $app->make(ShippingZoneResolver::class));
 

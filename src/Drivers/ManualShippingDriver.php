@@ -90,8 +90,6 @@ class ManualShippingDriver implements ShippingDriverInterface
 
     public function createShipment(ShipmentData $data): CarrierOperationResult
     {
-        // Creates a local reference without external API. ULIDs are unguessable,
-        // unlike timestamp-based uniqid() values.
         return CarrierOperationResult::succeeded(trackingNumber: 'MAN-' . (string) Str::ulid());
     }
 

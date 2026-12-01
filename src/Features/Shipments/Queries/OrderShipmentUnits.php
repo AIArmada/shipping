@@ -83,8 +83,6 @@ final class OrderShipmentUnits
      */
     public static function assertUnit(PackageUnit $unit, Collection $lines): Collection
     {
-        // Non-shipping components are fulfilled outside physical shipments.
-        // Preserve snapshot indices to prevent unit/index mismatches.
         $shippable = array_filter($unit->components, static fn (array $component): bool => $component['requires_shipping']);
         $components = $lines->keyBy('package_component_index');
         if ($lines->count() !== count($shippable) || $components->count() !== $lines->count()) {

@@ -269,7 +269,6 @@ class ShippingRate extends Model implements Auditable
 
     protected function calculatePercentageRate(int $cartTotal): int
     {
-        // per_unit_rate is in basis points; round half-up like cart money math.
         return (int) round(($cartTotal * $this->per_unit_rate) / 10000);
     }
 

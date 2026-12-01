@@ -195,12 +195,10 @@ class ShipmentPolicy
      */
     protected function hasPermission(Authenticatable $user, string $permission): bool
     {
-        // Check for Spatie permission
         if (method_exists($user, 'hasPermissionTo')) {
             return $user->hasPermissionTo($permission);
         }
 
-        // Check for can method
         if ($user instanceof Authorizable) {
             return $user->can($permission);
         }

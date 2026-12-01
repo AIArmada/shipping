@@ -7,10 +7,10 @@ namespace AIArmada\Shipping\Data;
 final readonly class LabelData
 {
     public function __construct(
-        public string $format, // pdf, png, zpl
+        public string $format,
         public ?string $url = null,
-        public ?string $content = null, // base64 encoded
-        public ?string $size = null, // a4, a6, 4x6
+        public ?string $content = null,
+        public ?string $size = null,
         public ?string $trackingNumber = null,
     ) {}
 

@@ -16,8 +16,8 @@ final readonly class ShipmentItemData
         public string $name,
         public int $quantity,
         public ?string $sku = null,
-        public ?int $weight = null, // in grams
-        public ?int $declaredValue = null, // in cents
+        public ?int $weight = null,
+        public ?int $declaredValue = null,
         public ?string $description = null,
         public ?string $hsCode = null,
         public ?string $originCountry = null,

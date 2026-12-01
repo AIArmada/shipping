@@ -85,7 +85,6 @@ class ZoneBasedShippingDriver implements ShippingDriverInterface
 
     public function createShipment(ShipmentData $data): CarrierOperationResult
     {
-        // ULIDs are unguessable, unlike timestamp-based uniqid() values.
         return CarrierOperationResult::succeeded(trackingNumber: 'ZONE-' . (string) Str::ulid());
     }
 

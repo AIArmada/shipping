@@ -17,22 +17,12 @@ $tables = [
 ];
 
 return [
-    /*
-    |--------------------------------------------------------------------------
-    | Database
-    |--------------------------------------------------------------------------
-    */
     'database' => [
         'table_prefix' => $tablePrefix,
         'tables' => $tables,
         'json_column_type' => env('SHIPPING_JSON_COLUMN_TYPE', 'jsonb'),
     ],
 
-    /*
-    |--------------------------------------------------------------------------
-    | Defaults
-    |--------------------------------------------------------------------------
-    */
     'defaults' => [
         'currency' => 'MYR',
         'weight_unit' => 'g',
@@ -48,22 +38,12 @@ return [
         ],
     ],
 
-    /*
-    |--------------------------------------------------------------------------
-    | Features
-    |--------------------------------------------------------------------------
-    */
     'owner' => [
         'enabled' => env('SHIPPING_OWNER_ENABLED'),
         'include_global' => env('SHIPPING_OWNER_INCLUDE_GLOBAL'),
         'auto_assign_on_create' => env('SHIPPING_OWNER_AUTO_ASSIGN_ON_CREATE'),
     ],
 
-    /*
-    |--------------------------------------------------------------------------
-    | Drivers
-    |--------------------------------------------------------------------------
-    */
     'drivers' => [
         'default' => env('SHIPPING_DRIVER', 'manual'),
 
@@ -98,20 +78,10 @@ return [
         ],
     ],
 
-    /*
-    |--------------------------------------------------------------------------
-    | Zone Resolution
-    |--------------------------------------------------------------------------
-    */
     'zone_resolution' => [
         'strategy' => env('SHIPPING_ZONE_RESOLUTION_STRATEGY', 'geo'),
     ],
 
-    /*
-    |--------------------------------------------------------------------------
-    | Rate Shopping
-    |--------------------------------------------------------------------------
-    */
     'rate_shopping' => [
         'strategy' => 'cheapest', // cheapest, fastest, preferred, balanced
         'cache_ttl' => 300, // seconds
@@ -120,27 +90,14 @@ return [
         'circuit_failure_threshold' => 3, // consecutive failures before a carrier is skipped; 0 disables
         'circuit_cooldown_seconds' => 300, // seconds a tripped carrier stays skipped
         'carrier_priority' => [
-            // 'jnt' => 1,
-            // 'poslaju' => 2,
-            // 'gdex' => 3,
         ],
     ],
 
-    /*
-    |--------------------------------------------------------------------------
-    | Free Shipping
-    |--------------------------------------------------------------------------
-    */
     'free_shipping' => [
         'enabled' => false,
         'threshold' => 15000, // RM150.00 in cents
     ],
 
-    /*
-    |--------------------------------------------------------------------------
-    | Tracking
-    |--------------------------------------------------------------------------
-    */
     'tracking' => [
         'sync_interval' => 3600, // 1 hour in seconds
         'max_tracking_age' => 30, // days to keep syncing
