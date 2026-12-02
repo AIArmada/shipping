@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AIArmada\Shipping\Features\Shipments\Actions;
 
+use AIArmada\CommerceSupport\Support\OwnerScopeOverride;
 use AIArmada\Shipping\Contracts\StatusMapperInterface;
 use AIArmada\Shipping\Data\TrackingEventData;
 use AIArmada\Shipping\Data\TrackingStatus;
@@ -21,7 +22,6 @@ use AIArmada\Shipping\Features\Shipments\States\ReturnToSender;
 use AIArmada\Shipping\Features\Shipments\States\ShipmentStatus as ShipmentStatusState;
 use AIArmada\Shipping\ShippingManager;
 use Carbon\CarbonImmutable;
-use Illuminate\Support\Facades\DB;
 use Lorisleiva\Actions\Concerns\AsAction;
 use RuntimeException;
 
@@ -36,8 +36,8 @@ final class RecordTrackingEvent
 
     public function handle(Shipment $shipment, TrackingEventData $eventData, ?StatusMapperInterface $mapper = null): ?ShipmentEvent
     {
-        return DB::transaction(function () use ($shipment, $eventData, $mapper): ?ShipmentEvent {
-            $shipment = Shipment::query()->lockForUpdate()->whereKey($shipment->getKey())->firstOrFail();
+        return $shipment->getConnection()->transaction(function () use ($shipment, $eventData, $mapper): ?ShipmentEvent {
+            $shipment = OwnerScopeOverride::withoutIncludeGlobal(fn (): Shipment => $shipment->newQuery()->lockForUpdate()->whereKey($shipment->getKey())->firstOrFail());
 
             $exists = $shipment->events()
                 ->where('carrier_event_code', $eventData->code)
@@ -54,7 +54,7 @@ final class RecordTrackingEvent
             $normalizedStatus = $eventData->normalizedStatus
                 ?? ($resolvedMapper?->map($eventData->code) ?? TrackingStatus::InTransit);
 
-            $event = $shipment->events()->create([
+            $event = $shipment->events()->make([
                 'carrier_event_code' => $eventData->code,
                 'normalized_status' => $normalizedStatus,
                 'description' => $eventData->description,
@@ -66,9 +66,13 @@ final class RecordTrackingEvent
                 'raw_data' => $eventData->raw,
             ]);
 
-            $latest = $shipment->events()->latest('occurred_at')->first();
+            if (! $event->save()) {
+                throw new RuntimeException('Tracking event creation was cancelled.');
+            }
 
-            if ($latest !== null && $latest->is($event)) {
+            $latestId = $shipment->events()->latest('occurred_at')->orderByDesc('id')->value('id');
+
+            if ($latestId === $event->getKey()) {
                 $this->updateShipmentStatus($shipment, $normalizedStatus, CarbonImmutable::make($event->occurred_at) ?? throw new RuntimeException('Tracking event requires an occurrence timestamp.'));
             }
 
@@ -92,9 +96,17 @@ final class RecordTrackingEvent
 
         $oldStatus = $shipment->status;
         $shipment->status->transitionTo($statusClass);
+        $shipment->refresh();
+
+        if (! $shipment->status->equals($statusClass)) {
+            throw new RuntimeException('Tracking shipment status update was cancelled.');
+        }
 
         if ($shipment->status->equals(Delivered::class)) {
-            $shipment->update(['delivered_at' => $occurredAt]);
+            if (! $shipment->update(['delivered_at' => $occurredAt])) {
+                throw new RuntimeException('Shipment delivery timestamp update was cancelled.');
+            }
+
             event(new ShipmentDelivered($shipment));
         }
 

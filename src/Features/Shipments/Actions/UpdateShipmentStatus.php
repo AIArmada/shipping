@@ -4,14 +4,15 @@ declare(strict_types=1);
 
 namespace AIArmada\Shipping\Features\Shipments\Actions;
 
+use AIArmada\CommerceSupport\Support\OwnerScopeOverride;
 use AIArmada\Shipping\Features\Shipments\Exceptions\InvalidStatusTransitionException;
 use AIArmada\Shipping\Features\Shipments\Models\Shipment;
 use AIArmada\Shipping\Features\Shipments\States\Delivered;
 use AIArmada\Shipping\Features\Shipments\States\ShipmentStatus as ShipmentStatusState;
 use AIArmada\Shipping\Features\Shipments\States\Shipped;
 use Carbon\CarbonImmutable;
-use Illuminate\Support\Facades\DB;
 use Lorisleiva\Actions\Concerns\AsAction;
+use RuntimeException;
 
 final class UpdateShipmentStatus
 {
@@ -27,7 +28,8 @@ final class UpdateShipmentStatus
         ?string $location = null,
         array $metadata = []
     ): Shipment {
-        return DB::transaction(function () use ($shipment, $status, $description, $location, $metadata): Shipment {
+        return $shipment->getConnection()->transaction(function () use ($shipment, $status, $description, $location, $metadata): Shipment {
+            $shipment = OwnerScopeOverride::withoutIncludeGlobal(fn (): Shipment => $shipment->newQuery()->whereKey($shipment->getKey())->lockForUpdate()->firstOrFail());
             $previousStatus = $shipment->status;
 
             $nextStatusClass = ShipmentStatusState::resolveStateClassFor($status, $shipment);
@@ -49,9 +51,11 @@ final class UpdateShipmentStatus
                 $shipment->delivered_at = CarbonImmutable::now();
             }
 
-            $shipment->save();
+            if (! $shipment->save()) {
+                throw new RuntimeException('Shipment status update was cancelled.');
+            }
 
-            $shipment->events()->create([
+            $event = $shipment->events()->make([
                 'carrier_event_code' => 'internal:' . $nextStatus->getValue(),
                 'normalized_status' => $nextStatus->toTrackingStatus(),
                 'description' => $description,
@@ -60,7 +64,11 @@ final class UpdateShipmentStatus
                 'occurred_at' => CarbonImmutable::now(),
             ]);
 
-            return $shipment->refresh();
+            if (! $event->save()) {
+                throw new RuntimeException('Shipment status event creation was cancelled.');
+            }
+
+            return $shipment;
         });
     }
 }

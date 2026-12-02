@@ -14,7 +14,7 @@ use AIArmada\Shipping\Features\Shipments\States\Draft;
 use AIArmada\Shipping\Features\Shipments\States\Pending;
 use DomainException;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
+use RuntimeException;
 
 final class WriteManualShipment implements ManageManualShipment
 {
@@ -22,19 +22,22 @@ final class WriteManualShipment implements ManageManualShipment
 
     public function create(array $data): string
     {
-        return DB::transaction(function () use ($data): string {
+        return (new Shipment)->getConnection()->transaction(function () use ($data): string {
             $shipment = new Shipment($this->fields($data));
             $shipment->setAttribute('status', Pending::class);
 
-            if (OwnerScopeConfigFactory::fromConfig('shipping.owner')->enabled) {
+            if (OwnerScopeConfigFactory::forModelClass(Shipment::class)->enabled) {
                 $owner = OwnerContext::resolve();
                 OwnerContext::assertResolvedOrExplicitGlobal($owner, 'Shipment creation requires an owner context.');
                 $shipment->forceFill(['owner_id' => $owner?->getKey(), 'owner_type' => $owner?->getMorphClass()]);
             }
 
             $this->assertAmounts($shipment);
-            $shipment->save();
-            DB::afterCommit(fn (): mixed => event(new ShipmentCreated($shipment)));
+            if (! $shipment->save()) {
+                throw new RuntimeException('Manual shipment creation was cancelled.');
+            }
+
+            $shipment->getConnection()->afterCommit(fn (): mixed => event(new ShipmentCreated($shipment)));
 
             return (string) $shipment->getKey();
         });
@@ -43,19 +46,21 @@ final class WriteManualShipment implements ManageManualShipment
     public function update(string $id, array $data): void
     {
         Cache::lock("shipment:{$id}:ship", 30)->block(30, function () use ($id, $data): void {
-            DB::transaction(function () use ($id, $data): void {
+            (new Shipment)->getConnection()->transaction(function () use ($id, $data): void {
                 $shipment = $this->lock($id);
                 $this->assertEditable($shipment);
                 $shipment->fill($this->fields($data));
                 $this->assertAmounts($shipment);
-                $shipment->save();
+                if (! $shipment->save()) {
+                    throw new RuntimeException('Manual shipment update was cancelled.');
+                }
             });
         });
     }
 
     public function delete(string $id): bool
     {
-        return Cache::lock("shipment:{$id}:ship", 30)->block(30, fn (): bool => DB::transaction(function () use ($id): bool {
+        return Cache::lock("shipment:{$id}:ship", 30)->block(30, fn (): bool => (new Shipment)->getConnection()->transaction(function () use ($id): bool {
             $shipment = $this->lock($id);
             $this->assertEditable($shipment);
 
@@ -77,8 +82,8 @@ final class WriteManualShipment implements ManageManualShipment
 
     private function lock(string $id): Shipment
     {
-        if (OwnerScopeConfigFactory::fromConfig('shipping.owner')->enabled) {
-            OwnerWriteGuard::findOrFailForOwner(Shipment::class, $id);
+        if (OwnerScopeConfigFactory::forModelClass(Shipment::class)->enabled) {
+            return OwnerWriteGuard::findOrFailForOwner(Shipment::class, $id, lockForUpdate: true);
         }
 
         return Shipment::query()->lockForUpdate()->findOrFail($id);
