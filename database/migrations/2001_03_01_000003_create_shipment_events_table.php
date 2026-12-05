@@ -11,9 +11,7 @@ return new class extends Migration
     public function up(): void
     {
         $tableName = config('shipping.database.tables.shipment_events', 'shipment_events');
-        $jsonType = (string) commerce_json_column_type('shipping', 'jsonb');
-
-        Schema::create($tableName, function (Blueprint $table) use ($tableName, $jsonType): void {
+        Schema::create($tableName, function (Blueprint $table) use ($tableName): void {
             $table->uuid('id')->primary();
             $table->foreignUuid('shipment_id');
 
@@ -28,7 +26,7 @@ return new class extends Migration
             $table->string('postcode', 20)->nullable();
 
             $table->timestampTz('occurred_at')->index();
-            $table->{$jsonType}('raw_data')->nullable();
+            $table->jsonb('raw_data')->nullable();
 
             $table->timestampsTz();
 

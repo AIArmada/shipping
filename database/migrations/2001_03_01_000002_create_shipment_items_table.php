@@ -12,9 +12,7 @@ return new class extends Migration
     {
         $tableName = config('shipping.database.tables.shipment_items', 'shipment_items');
         $shipmentsTable = config('shipping.database.tables.shipments', 'shipments');
-        $jsonType = (string) commerce_json_column_type('shipping', 'jsonb');
-
-        Schema::create($tableName, function (Blueprint $table) use ($tableName, $jsonType): void {
+        Schema::create($tableName, function (Blueprint $table) use ($tableName): void {
             $table->uuid('id')->primary();
             $table->foreignUuid('shipment_id');
 
@@ -33,7 +31,7 @@ return new class extends Migration
             $table->string('hs_code')->nullable();
             $table->string('origin_country', 2)->nullable();
 
-            $table->{$jsonType}('metadata')->nullable();
+            $table->jsonb('metadata')->nullable();
             $table->timestampsTz();
 
             $table->index(['shipment_id', 'sku'], $tableName . '_shipment_sku');

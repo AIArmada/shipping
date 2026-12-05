@@ -30,7 +30,6 @@ return [
         'return_authorization_items' => $tablePrefix . 'return_authorization_items',
         'shipment_operations' => $tablePrefix . 'shipment_operations',
     ],
-    'json_column_type' => env('SHIPPING_JSON_COLUMN_TYPE', 'jsonb'),
 ],
 ];
 ```

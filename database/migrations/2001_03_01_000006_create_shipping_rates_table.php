@@ -11,9 +11,7 @@ return new class extends Migration
     public function up(): void
     {
         $tableName = config('shipping.database.tables.shipping_rates', 'shipping_rates');
-        $jsonType = (string) commerce_json_column_type('shipping', 'jsonb');
-
-        Schema::create($tableName, function (Blueprint $table) use ($tableName, $jsonType): void {
+        Schema::create($tableName, function (Blueprint $table) use ($tableName): void {
             $table->uuid('id')->primary();
             $table->foreignUuid('zone_id');
 
@@ -29,12 +27,12 @@ return new class extends Migration
             $table->unsignedInteger('max_charge')->nullable();
             $table->unsignedInteger('free_shipping_threshold')->nullable();
 
-            $table->{$jsonType}('rate_table')->nullable();
+            $table->jsonb('rate_table')->nullable();
 
             $table->unsignedTinyInteger('estimated_days_min')->nullable();
             $table->unsignedTinyInteger('estimated_days_max')->nullable();
 
-            $table->{$jsonType}('conditions')->nullable();
+            $table->jsonb('conditions')->nullable();
             $table->boolean('active')->default(true);
 
             $table->timestampsTz();

@@ -11,9 +11,7 @@ return new class extends Migration
     public function up(): void
     {
         $tableName = config('shipping.database.tables.shipping_zones', 'shipping_zones');
-        $jsonType = (string) commerce_json_column_type('shipping', 'jsonb');
-
-        Schema::create($tableName, function (Blueprint $table) use ($tableName, $jsonType): void {
+        Schema::create($tableName, function (Blueprint $table) use ($tableName): void {
             $table->uuid('id')->primary();
             $table->nullableUuidMorphs('owner');
             $table->string('owner_scope', 64)->default('global');
@@ -22,9 +20,9 @@ return new class extends Migration
             $table->string('code', 50);
             $table->string('type', 20);
 
-            $table->{$jsonType}('countries')->nullable();
-            $table->{$jsonType}('states')->nullable();
-            $table->{$jsonType}('postcode_ranges')->nullable();
+            $table->jsonb('countries')->nullable();
+            $table->jsonb('states')->nullable();
+            $table->jsonb('postcode_ranges')->nullable();
 
             $table->decimal('center_lat', 10, 8)->nullable();
             $table->decimal('center_lng', 11, 8)->nullable();

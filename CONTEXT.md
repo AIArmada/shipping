@@ -45,7 +45,7 @@ keywords:
 ## Key surfaces
 - Models: `ReturnAuthorization`, `ReturnAuthorizationItem`, `Shipment`, `ShipmentEvent`, `ShipmentItem`, `ShipmentLabel`, `ShipmentOperation`, `ShippingRate`, `ShippingZone`
 - Actions/Queries: `Features/Rates/Actions/{CalculateShippingRate,WriteRateConfiguration}`, `Features/Shipments/Actions/{CreateShipment,ShipShipment,CancelShipment,GenerateLabel,RecordTrackingEvent,ReconcileShipmentOperation,TrackingAggregator}`, `Features/Returns/Actions/{ApproveReturnAuthorization,RejectReturnAuthorization,PackageReturns}`
-- Config `shipping.php`: `database` (→ `table_prefix`, `json_column_type`, `tables.*`), `defaults` (→ `currency`, `weight_unit`, `origin.*`), `features` (→ `owner.*`), `drivers` (→ `default`, `manual`, `flat_rate`, `zone`), `zone_resolution` (→ `strategy`), `rate_shopping` (→ `strategy`, `cache_ttl`, `fallback_to_manual`, `concurrency_timeout`, `circuit_failure_threshold`, `circuit_cooldown_seconds`, `carrier_priority`), `free_shipping` (→ `enabled`, `threshold`), `tracking` (→ `sync_interval`, `max_tracking_age`)
+- Config `shipping.php`: `database` (→ `table_prefix`, `tables.*`), `defaults` (→ `currency`, `weight_unit`, `origin.*`), `features` (→ `owner.*`), `drivers` (→ `default`, `manual`, `flat_rate`, `zone`), `zone_resolution` (→ `strategy`), `rate_shopping` (→ `strategy`, `cache_ttl`, `fallback_to_manual`, `concurrency_timeout`, `circuit_failure_threshold`, `circuit_cooldown_seconds`, `carrier_priority`), `free_shipping` (→ `enabled`, `threshold`), `tracking` (→ `sync_interval`, `max_tracking_age`)
 
 ## Docs map
 - Start: `01-overview` → `03-configuration` → `04-usage` → `99-troubleshooting`

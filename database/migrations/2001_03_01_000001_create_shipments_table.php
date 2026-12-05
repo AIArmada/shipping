@@ -11,9 +11,7 @@ return new class extends Migration
     public function up(): void
     {
         $tableName = config('shipping.database.tables.shipments', 'shipments');
-        $jsonType = (string) commerce_json_column_type('shipping', 'jsonb');
-
-        Schema::create($tableName, function (Blueprint $table) use ($tableName, $jsonType): void {
+        Schema::create($tableName, function (Blueprint $table) use ($tableName): void {
             $table->uuid('id')->primary();
             $table->ulid('ulid')->unique();
 
@@ -28,8 +26,8 @@ return new class extends Migration
 
             $table->string('status', 50)->default('draft')->index();
 
-            $table->{$jsonType}('origin_address');
-            $table->{$jsonType}('destination_address');
+            $table->jsonb('origin_address');
+            $table->jsonb('destination_address');
 
             $table->unsignedInteger('package_count')->default(1);
             $table->unsignedInteger('total_weight')->default(0);
@@ -47,7 +45,7 @@ return new class extends Migration
             $table->timestampTz('delivery_failed_at')->nullable();
             $table->timestampTz('last_tracking_sync')->nullable();
 
-            $table->{$jsonType}('metadata')->nullable();
+            $table->jsonb('metadata')->nullable();
 
             $table->timestampsTz();
 

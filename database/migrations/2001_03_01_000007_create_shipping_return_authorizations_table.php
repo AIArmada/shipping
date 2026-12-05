@@ -12,9 +12,7 @@ return new class extends Migration
     {
         $tableName = config('shipping.database.tables.return_authorizations', 'return_authorizations');
         $itemsTable = config('shipping.database.tables.return_authorization_items', 'return_authorization_items');
-        $jsonType = (string) commerce_json_column_type('shipping', 'jsonb');
-
-        Schema::create($tableName, function (Blueprint $table) use ($tableName, $jsonType): void {
+        Schema::create($tableName, function (Blueprint $table) use ($tableName): void {
             $table->uuid('id')->primary();
             $table->nullableUuidMorphs('owner');
 
@@ -40,14 +38,14 @@ return new class extends Migration
             $table->timestampTz('cancelled_at')->nullable();
             $table->timestampTz('expires_at')->nullable();
 
-            $table->{$jsonType}('metadata')->nullable();
+            $table->jsonb('metadata')->nullable();
             $table->timestampsTz();
 
             $table->index(['owner_id', 'owner_type', 'status'], $tableName . '_owner_status');
             $table->index(['order_item_id', 'package_unit_ordinal'], $tableName . '_order_unit');
         });
 
-        Schema::create($itemsTable, function (Blueprint $table) use ($itemsTable, $jsonType): void {
+        Schema::create($itemsTable, function (Blueprint $table) use ($itemsTable): void {
             $table->uuid('id')->primary();
             $table->foreignUuid('return_authorization_id');
 
@@ -62,7 +60,7 @@ return new class extends Migration
             $table->string('reason', 100)->nullable();
             $table->string('condition', 50)->nullable();
 
-            $table->{$jsonType}('metadata')->nullable();
+            $table->jsonb('metadata')->nullable();
             $table->timestampsTz();
 
             $table->index('return_authorization_id', $itemsTable . '_ra_id');
