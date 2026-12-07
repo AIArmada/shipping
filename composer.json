@@ -9,7 +9,7 @@
   },
   "require": {
     "aiarmada/commerce-support": "self.version",
-    "php": "^8.5"
+    "php": "^8.6"
   },
   "suggest": {
     "aiarmada/addressing": "Validates destination shippability against per-country address profiles",
