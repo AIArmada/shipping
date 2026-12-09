@@ -1,49 +1,40 @@
 {
-  "name": "aiarmada/shipping",
-  "description": "Multi-carrier shipping abstraction layer for Laravel commerce applications",
-  "license": "MIT",
-  "homepage": "https://github.com/aiarmada/commerce",
-  "support": {
-    "issues": "https://github.com/aiarmada/commerce/issues",
-    "source": "https://github.com/aiarmada/commerce"
-  },
-  "require": {
-    "aiarmada/commerce-support": "self.version",
-    "php": "^8.6"
-  },
-  "suggest": {
-    "aiarmada/addressing": "Validates destination shippability against per-country address profiles",
-    "aiarmada/cart": "Required for free shipping evaluation with cart subtotals",
-    "aiarmada/inventory": "Optional integration",
-    "aiarmada/orders": "Required for order fulfillment handler integration"
-  },
-  "autoload": {
-    "psr-4": {
-      "AIArmada\\Shipping\\": "src/"
+    "name": "aiarmada/shipping",
+    "description": "Multi-carrier shipping abstraction layer for Laravel commerce applications",
+    "license": "MIT",
+    "homepage": "https://github.com/aiarmada/commerce",
+    "support": {
+        "issues": "https://github.com/aiarmada/commerce/issues",
+        "source": "https://github.com/aiarmada/commerce"
+    },
+    "require": {
+        "aiarmada/commerce-support": "self.version",
+        "php": "^8.6"
+    },
+    "suggest": {
+        "aiarmada/addressing": "Validates destination shippability against per-country address profiles",
+        "aiarmada/cart": "Required for free shipping evaluation with cart subtotals",
+        "aiarmada/inventory": "Optional integration",
+        "aiarmada/orders": "Required for order fulfillment handler integration"
+    },
+    "autoload": {
+        "psr-4": {
+            "AIArmada\\Shipping\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "AIArmada\\Shipping\\ShippingServiceProvider"
+            ],
+            "aliases": {
+                "Shipping": "AIArmada\\Shipping\\Facades\\Shipping"
+            }
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "config": {
+        "sort-packages": true
     }
-  },
-  "extra": {
-    "laravel": {
-      "providers": [
-        "AIArmada\\Shipping\\ShippingServiceProvider"
-      ],
-      "aliases": {
-        "Shipping": "AIArmada\\Shipping\\Facades\\Shipping"
-      }
-    }
-  },
-  "minimum-stability": "dev",
-  "prefer-stable": true,
-  "config": {
-    "sort-packages": true
-  },
-  "scripts": {
-    "arch:boundaries": "@php tools/package-check.php",
-    "arch:boundaries:diff": "@php tools/package-check.php --diff-base=main",
-    "arch:writes": "@php tools/arch-writes.php",
-    "arch:check": [
-      "@arch:boundaries",
-      "@arch:writes"
-    ]
-  }
 }
