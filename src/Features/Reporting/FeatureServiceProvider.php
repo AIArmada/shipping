@@ -6,15 +6,14 @@ namespace AIArmada\Shipping\Features\Reporting;
 
 use AIArmada\Shipping\Features\Reporting\Api\DashboardStats;
 use AIArmada\Shipping\Features\Reporting\Queries\ShippingStatsAggregator;
-use AIArmada\Shipping\Platform\FeatureModule as FeatureModuleContract;
-use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Support\ServiceProvider;
 
-final class FeatureModule implements FeatureModuleContract
+final class FeatureServiceProvider extends ServiceProvider
 {
-    public function register(Application $app): void
+    public function register(): void
     {
+        $app = $this->app;
+
         $app->bind(DashboardStats::class, ShippingStatsAggregator::class);
     }
-
-    public function boot(Application $app): void {}
 }

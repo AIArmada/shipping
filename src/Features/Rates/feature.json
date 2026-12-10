@@ -1,17 +1,12 @@
 {
-  "schema": 1,
-  "name": "Rates",
-  "owns": {
-    "table:shipping_rates": [
-      "AIArmada\\Shipping\\Features\\Rates\\Actions\\WriteRateConfiguration",
-      "AIArmada\\Shipping\\Features\\Rates\\Persistence\\DeleteZoneRates"
+    "schema": 1,
+    "name": "Rates",
+    "owns": [
+        "table:shipping_rates",
+        "table:shipping_zones",
+        "store:shipping-rate-cache"
     ],
-    "table:shipping_zones": [
-      "AIArmada\\Shipping\\Features\\Rates\\Actions\\WriteRateConfiguration"
-    ],
-    "store:shipping-rate-cache": [
-      "AIArmada\\Shipping\\Features\\Rates\\Persistence\\RateCache"
+    "exports": [
+        "FeatureServiceProvider.php"
     ]
-  },
-  "extensions": {}
 }

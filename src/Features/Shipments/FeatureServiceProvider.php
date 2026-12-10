@@ -24,14 +24,15 @@ use AIArmada\Shipping\Features\Shipments\Models\Shipment;
 use AIArmada\Shipping\Features\Shipments\Policies\ShipmentPolicy;
 use AIArmada\Shipping\Features\Shipments\Queries\FindReturnShipment;
 use AIArmada\Shipping\Features\Shipments\Queries\ReadShipmentStatistics;
-use AIArmada\Shipping\Platform\FeatureModule as FeatureModuleContract;
-use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\ServiceProvider;
 
-final class FeatureModule implements FeatureModuleContract
+final class FeatureServiceProvider extends ServiceProvider
 {
-    public function register(Application $app): void
+    public function register(): void
     {
+        $app = $this->app;
+
         $app->bind(BuildShipmentFromOrder::class, BuildOrderShipmentData::class);
         $app->bind(ValidateDestination::class, ValidateDestinationAddress::class);
         $app->bind(ReadReturnShipment::class, FindReturnShipment::class);
@@ -43,8 +44,10 @@ final class FeatureModule implements FeatureModuleContract
         $app->bind(PrintableLabel::class, IssuePrintableLabel::class);
     }
 
-    public function boot(Application $app): void
+    public function boot(): void
     {
+        $app = $this->app;
+
         Gate::policy(Shipment::class, ShipmentPolicy::class);
     }
 }

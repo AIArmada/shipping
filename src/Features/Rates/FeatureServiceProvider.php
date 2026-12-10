@@ -22,17 +22,19 @@ use AIArmada\Shipping\Features\Rates\Queries\RateShoppingEngine;
 use AIArmada\Shipping\Features\Rates\Queries\ShippingZoneResolver;
 use AIArmada\Shipping\Features\Rates\Strategies\GeoZoneResolutionStrategy;
 use AIArmada\Shipping\Features\Rates\Strategies\ThresholdFreeShippingPolicy;
-use AIArmada\Shipping\Platform\FeatureModule as FeatureModuleContract;
 use AIArmada\Shipping\Platform\FreeShippingPolicyRegistry;
 use AIArmada\Shipping\Platform\ZoneResolutionStrategyRegistry;
 use AIArmada\Shipping\ShippingManager;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\ServiceProvider;
 
-final class FeatureModule implements FeatureModuleContract
+final class FeatureServiceProvider extends ServiceProvider
 {
-    public function register(Application $app): void
+    public function register(): void
     {
+        $app = $this->app;
+
         $app->bind(CalculateRates::class, CalculateShippingRate::class);
         $app->bind(ManageRateConfiguration::class, WriteRateConfiguration::class);
 
@@ -83,8 +85,10 @@ final class FeatureModule implements FeatureModuleContract
         }
     }
 
-    public function boot(Application $app): void
+    public function boot(): void
     {
+        $app = $this->app;
+
         Gate::policy(ShippingRate::class, ShippingRatePolicy::class);
         Gate::policy(ShippingZone::class, ShippingZonePolicy::class);
 

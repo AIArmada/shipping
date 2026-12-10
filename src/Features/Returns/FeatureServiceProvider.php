@@ -16,14 +16,15 @@ use AIArmada\Shipping\Features\Returns\Api\ReturnStatistics;
 use AIArmada\Shipping\Features\Returns\Models\ReturnAuthorization;
 use AIArmada\Shipping\Features\Returns\Policies\ReturnAuthorizationPolicy;
 use AIArmada\Shipping\Features\Returns\Queries\ReadReturnStatistics;
-use AIArmada\Shipping\Platform\FeatureModule as FeatureModuleContract;
-use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\ServiceProvider;
 
-final class FeatureModule implements FeatureModuleContract
+final class FeatureServiceProvider extends ServiceProvider
 {
-    public function register(Application $app): void
+    public function register(): void
     {
+        $app = $this->app;
+
         $app->bind(ReturnStatistics::class, ReadReturnStatistics::class);
         $app->bind(PackageReturnWorkflow::class, ManagePackageReturn::class);
         $app->bind(ApproveReturn::class, ApproveReturnAuthorization::class);
@@ -31,8 +32,10 @@ final class FeatureModule implements FeatureModuleContract
         $app->bind(RejectReturn::class, RejectReturnAuthorization::class);
     }
 
-    public function boot(Application $app): void
+    public function boot(): void
     {
+        $app = $this->app;
+
         Gate::policy(ReturnAuthorization::class, ReturnAuthorizationPolicy::class);
     }
 }

@@ -16,9 +16,6 @@ use AIArmada\Shipping\Features\Returns\Actions\PackageReturns;
 use AIArmada\Shipping\Features\Shipments\Actions\OrderFulfillmentHandler;
 use AIArmada\Shipping\Features\Shipments\Actions\ShipmentService;
 use AIArmada\Shipping\Features\Shipments\Queries\PackageShipmentVerification;
-use AIArmada\Shipping\Platform\ExtensionRegistry;
-use AIArmada\Shipping\Platform\FeatureCatalog;
-use AIArmada\Shipping\Platform\FeatureModule;
 use Illuminate\Contracts\Foundation\Application;
 use Spatie\LaravelPackageTools\Package;
 use Spatie\LaravelPackageTools\PackageServiceProvider;
@@ -36,16 +33,10 @@ final class ShippingServiceProvider extends PackageServiceProvider
 
     public function packageRegistered(): void
     {
-        $catalog = FeatureCatalog::load(dirname(__DIR__), __NAMESPACE__);
-        $this->app->singleton(ExtensionRegistry::class, fn (Application $app): ExtensionRegistry => new ExtensionRegistry($app, $catalog['extensions']));
-
-        foreach (array_keys($catalog['features']) as $name) {
-            $module = $this->app->make(__NAMESPACE__ . '\\Features\\' . $name . '\\FeatureModule');
-
-            if ($module instanceof FeatureModule) {
-                $module->register($this->app);
-            }
-        }
+        $this->app->register(Features\Rates\FeatureServiceProvider::class);
+        $this->app->register(Features\Reporting\FeatureServiceProvider::class);
+        $this->app->register(Features\Returns\FeatureServiceProvider::class);
+        $this->app->register(Features\Shipments\FeatureServiceProvider::class);
 
         $this->app->scoped(ShippingManager::class, function ($app): ShippingManager {
             return new ShippingManager($app);
@@ -84,14 +75,6 @@ final class ShippingServiceProvider extends PackageServiceProvider
     public function bootingPackage(): void
     {
         $this->loadRoutesFrom(__DIR__ . '/Features/Shipments/EntryPoints/Routes/web.php');
-
-        foreach (array_keys(FeatureCatalog::load(dirname(__DIR__), __NAMESPACE__)['features']) as $name) {
-            $module = $this->app->make(__NAMESPACE__ . '\\Features\\' . $name . '\\FeatureModule');
-
-            if ($module instanceof FeatureModule) {
-                $module->boot($this->app);
-            }
-        }
 
     }
 }
