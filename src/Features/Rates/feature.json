@@ -7,6 +7,8 @@
         "store:shipping-rate-cache"
     ],
     "exports": [
-        "FeatureServiceProvider.php"
+        "FeatureServiceProvider.php",
+        "Models/ShippingRate.php",
+        "Models/ShippingZone.php"
     ]
 }

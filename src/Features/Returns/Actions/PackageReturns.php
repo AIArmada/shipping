@@ -95,7 +95,7 @@ final class PackageReturns implements PackageReturnVerifier
         });
     }
 
-    /** @param array<string, array{quantity: int, condition: string, restock_quantity?: int}> $inspection Keyed by return item ID. */
+    /** @param array<string, array{quantity: int, condition: string, restock_quantity?: mixed}> $inspection Keyed by return item ID. */
     public function receive(ReturnAuthorization $rma, array $inspection, ?string $locationId = null): ReturnAuthorization
     {
         return DB::transaction(function () use ($rma, $inspection, $locationId): ReturnAuthorization {

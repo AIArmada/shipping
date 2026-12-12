@@ -20,6 +20,7 @@ final class ShippingRatePolicy
 
     public function view(Authenticatable $user, ShippingRate $rate): bool
     {
+        /** @var ShippingZone|null $zone */
         $zone = $rate->zone;
 
         return $zone instanceof ShippingZone
@@ -34,6 +35,7 @@ final class ShippingRatePolicy
 
     public function update(Authenticatable $user, ShippingRate $rate): bool
     {
+        /** @var ShippingZone|null $zone */
         $zone = $rate->zone;
 
         return $zone instanceof ShippingZone

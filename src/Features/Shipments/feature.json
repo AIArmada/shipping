@@ -1,15 +1,23 @@
 {
-    "schema": 1,
-    "name": "Shipments",
-    "owns": [
-        "table:shipments",
-        "table:shipment_events",
-        "table:shipment_labels",
-        "table:shipment_operations",
-        "table:shipment_items",
-        "store:shipping-batch-rate-limit"
-    ],
-    "exports": [
-        "FeatureServiceProvider.php"
-    ]
+  "schema": 1,
+  "name": "Shipments",
+  "owns": [
+    "table:shipments",
+    "table:shipment_events",
+    "table:shipment_labels",
+    "table:shipment_operations",
+    "table:shipment_items",
+    "store:shipping-batch-rate-limit"
+  ],
+  "exports": [
+    "FeatureServiceProvider.php",
+    "Models/Shipment.php",
+    "States/ExceptionStatus.php",
+    "States/Pending.php",
+    "States/ShipmentStatus.php",
+    "States/Shipped.php",
+    "Actions/OrderFulfillmentHandler.php",
+    "Actions/ShipmentService.php",
+    "Queries/PackageShipmentVerification.php"
+  ]
 }

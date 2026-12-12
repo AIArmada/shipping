@@ -495,6 +495,8 @@ $rma = $returns->receive($rma, $inspectionByReturnItemId, $receivingLocationId);
 $rma = $returns->complete($rma, $settledProviderTransactionId);
 ```
 
+Package returns require the `aiarmada/orders` package. Without it, package-return operations (requesting, approving, rejecting, receiving, and completing a package return, including saving a persisted package return) throw a `DomainException`; ordinary returns are unaffected.
+
 Each inspection entry has `quantity`, `condition`, and an optional `restock_quantity`. Unopened components default to sellable, and an inspector can record the sellable quantity for opened items or a component line with mixed conditions. Tracked components return to the original inventory identities. Inventory owner scoping requires an explicit receiving location. When using pending provider refunds, settle the refund first and call `complete($rma)`.
 
 The shipment item and return authorization create migrations define the unit identity columns. Install that schema before shipping or returning composite units.

@@ -32,10 +32,6 @@ final class CreateShipment
             }
 
             if (OwnerScopeConfigFactory::fromConfig('shipping.owner')->enabled && ($ownerId !== null || $ownerType !== null)) {
-                if ($resolvedOwner === null) {
-                    throw new AuthorizationException('Cannot assign an owner without an owner context.');
-                }
-
                 if ($ownerId !== (string) $resolvedOwner->getKey() || $ownerType !== $resolvedOwner->getMorphClass()) {
                     throw new AuthorizationException('Cannot assign an owner outside the current owner context.');
                 }
@@ -66,10 +62,10 @@ final class CreateShipment
 
             $shipment->forceFill([
                 'owner_type' => OwnerScopeConfigFactory::fromConfig('shipping.owner')->enabled
-                    ? ($resolvedOwner?->getMorphClass() ?? $ownerType)
+                    ? $resolvedOwner->getMorphClass()
                     : $ownerType,
                 'owner_id' => OwnerScopeConfigFactory::fromConfig('shipping.owner')->enabled
-                    ? ($resolvedOwner?->getKey() ?? $ownerId)
+                    ? $resolvedOwner->getKey()
                     : $ownerId,
             ]);
 

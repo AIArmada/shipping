@@ -9,6 +9,7 @@ use AIArmada\CommerceSupport\Concerns\LogsCommerceActivity;
 use AIArmada\CommerceSupport\Traits\HasOwner;
 use AIArmada\CommerceSupport\Traits\HasOwnerScopeConfig;
 use AIArmada\Shipping\Enums\ReturnReason;
+use AIArmada\Shipping\Features\Returns\Actions\PackageReturnOrdersGuard;
 use AIArmada\Shipping\Features\Returns\Actions\PackageReturns;
 use AIArmada\Shipping\Features\Returns\Persistence\DeleteReturnItems;
 use AIArmada\Shipping\Features\Returns\States\ReturnAuthorizationStatus;
@@ -197,6 +198,8 @@ class ReturnAuthorization extends Model implements Auditable
             }
 
             if ($rma->isDirty('status') || ! $rma->exists) {
+                PackageReturnOrdersGuard::assertAvailable();
+
                 app(PackageReturns::class)->assertStatus($rma);
             }
         });

@@ -27,6 +27,8 @@ final class ApproveReturnAuthorization implements ApproveReturn
             $resolvedActorId = $actorId ?? (auth()->id() !== null ? (string) auth()->id() : null);
 
             if ($rma->isPackageReturn()) {
+                PackageReturnOrdersGuard::assertAvailable();
+
                 app(PackageReturns::class)->approveItems($rma);
             }
 

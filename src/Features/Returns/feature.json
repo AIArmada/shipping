@@ -1,11 +1,16 @@
 {
-    "schema": 1,
-    "name": "Returns",
-    "owns": [
-        "table:return_authorizations",
-        "table:return_authorization_items"
-    ],
-    "exports": [
-        "FeatureServiceProvider.php"
-    ]
+  "schema": 1,
+  "name": "Returns",
+  "owns": [
+    "table:return_authorizations",
+    "table:return_authorization_items"
+  ],
+  "exports": [
+    "FeatureServiceProvider.php",
+    "Models/ReturnAuthorization.php",
+    "Models/ReturnAuthorizationItem.php",
+    "States/ReturnAuthorizationStatus.php",
+    "States/RmaDraft.php",
+    "Actions/PackageReturns.php"
+  ]
 }
