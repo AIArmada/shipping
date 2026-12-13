@@ -18,6 +18,7 @@
     "States/Shipped.php",
     "Actions/OrderFulfillmentHandler.php",
     "Actions/ShipmentService.php",
-    "Queries/PackageShipmentVerification.php"
+    "Queries/PackageShipmentVerification.php",
+    "Events/ShipmentDelivered.php"
   ]
 }
