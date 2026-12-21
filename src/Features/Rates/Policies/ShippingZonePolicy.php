@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace AIArmada\Shipping\Features\Rates\Policies;
 
+use AIArmada\CommerceSupport\Policies\AuthorizesModelPermissions;
 use AIArmada\CommerceSupport\Support\Filament\OwnerUiScope;
 use AIArmada\CommerceSupport\Support\OwnerScopeConfigFactory;
 use AIArmada\Shipping\Features\Rates\Models\ShippingZone;
 use Illuminate\Auth\Access\HandlesAuthorization;
-use Illuminate\Contracts\Auth\Access\Authorizable;
 use Illuminate\Contracts\Auth\Authenticatable;
 
 /**
@@ -18,6 +18,7 @@ use Illuminate\Contracts\Auth\Authenticatable;
  */
 class ShippingZonePolicy
 {
+    use AuthorizesModelPermissions;
     use HandlesAuthorization;
 
     /**
@@ -25,7 +26,7 @@ class ShippingZonePolicy
      */
     public function viewAny(Authenticatable $user): bool
     {
-        return $this->hasPermission($user, 'shipping.zones.view');
+        return $this->hasModelPermission($user, ShippingZone::class, 'viewAny');
     }
 
     /**
@@ -37,7 +38,7 @@ class ShippingZonePolicy
     public function view(Authenticatable $user, ShippingZone $zone): bool
     {
         if (! OwnerScopeConfigFactory::fromConfig('shipping.owner')->enabled) {
-            return $this->hasPermission($user, 'shipping.zones.view');
+            return $this->hasModelPermission($user, ShippingZone::class, 'view');
         }
 
         return OwnerUiScope::canAccessRecord($zone);
@@ -48,7 +49,7 @@ class ShippingZonePolicy
      */
     public function create(Authenticatable $user): bool
     {
-        return $this->hasPermission($user, 'shipping.zones.create')
+        return $this->hasModelPermission($user, ShippingZone::class, 'create')
             && (! OwnerScopeConfigFactory::fromConfig('shipping.owner')->enabled || OwnerUiScope::canCreate(ShippingZone::class));
     }
 
@@ -60,7 +61,7 @@ class ShippingZonePolicy
      */
     public function update(Authenticatable $user, ShippingZone $zone): bool
     {
-        if (! $this->hasPermission($user, 'shipping.zones.update')) {
+        if (! $this->hasModelPermission($user, ShippingZone::class, 'update')) {
             return false;
         }
 
@@ -87,7 +88,7 @@ class ShippingZonePolicy
             return false;
         }
 
-        if (! $this->hasPermission($user, 'shipping.zones.delete')) {
+        if (! $this->hasModelPermission($user, ShippingZone::class, 'delete')) {
             return false;
         }
 
@@ -106,7 +107,7 @@ class ShippingZonePolicy
      */
     public function manageRates(Authenticatable $user, ShippingZone $zone): bool
     {
-        if (! $this->hasPermission($user, 'shipping.zones.manage-rates')) {
+        if (! $this->hasModelPermission($user, ShippingZone::class, 'manageRates')) {
             return false;
         }
 
@@ -115,21 +116,5 @@ class ShippingZonePolicy
         }
 
         return true;
-    }
-
-    /**
-     * Check if user has a specific permission.
-     */
-    protected function hasPermission(Authenticatable $user, string $permission): bool
-    {
-        if (method_exists($user, 'hasPermissionTo')) {
-            return $user->hasPermissionTo($permission);
-        }
-
-        if ($user instanceof Authorizable) {
-            return $user->can($permission);
-        }
-
-        return false;
     }
 }

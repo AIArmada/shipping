@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace AIArmada\Shipping\Features\Shipments\Policies;
 
+use AIArmada\CommerceSupport\Policies\AuthorizesModelPermissions;
 use AIArmada\CommerceSupport\Support\Filament\OwnerUiScope;
 use AIArmada\CommerceSupport\Support\OwnerScopeConfigFactory;
 use AIArmada\Shipping\Features\Shipments\Models\Shipment;
 use Illuminate\Auth\Access\HandlesAuthorization;
-use Illuminate\Contracts\Auth\Access\Authorizable;
 use Illuminate\Contracts\Auth\Authenticatable;
 
 /**
@@ -18,6 +18,7 @@ use Illuminate\Contracts\Auth\Authenticatable;
  */
 class ShipmentPolicy
 {
+    use AuthorizesModelPermissions;
     use HandlesAuthorization;
 
     /**
@@ -25,7 +26,7 @@ class ShipmentPolicy
      */
     public function viewAny(Authenticatable $user): bool
     {
-        return $this->hasPermission($user, 'shipping.shipments.view');
+        return $this->hasModelPermission($user, Shipment::class, 'viewAny');
     }
 
     /**
@@ -37,7 +38,7 @@ class ShipmentPolicy
     public function view(Authenticatable $user, Shipment $shipment): bool
     {
         if (! OwnerScopeConfigFactory::fromConfig('shipping.owner')->enabled) {
-            return $this->hasPermission($user, 'shipping.shipments.view');
+            return $this->hasModelPermission($user, Shipment::class, 'view');
         }
 
         return OwnerUiScope::canAccessRecord($shipment);
@@ -48,7 +49,7 @@ class ShipmentPolicy
      */
     public function create(Authenticatable $user): bool
     {
-        return $this->hasPermission($user, 'shipping.shipments.create')
+        return $this->hasModelPermission($user, Shipment::class, 'create')
             && (! OwnerScopeConfigFactory::fromConfig('shipping.owner')->enabled || OwnerUiScope::canCreate(Shipment::class));
     }
 
@@ -64,7 +65,7 @@ class ShipmentPolicy
             return false;
         }
 
-        if (! $this->hasPermission($user, 'shipping.shipments.update')) {
+        if (! $this->hasModelPermission($user, Shipment::class, 'update')) {
             return false;
         }
 
@@ -87,7 +88,7 @@ class ShipmentPolicy
             return false;
         }
 
-        if (! $this->hasPermission($user, 'shipping.shipments.delete')) {
+        if (! $this->hasModelPermission($user, Shipment::class, 'delete')) {
             return false;
         }
 
@@ -110,7 +111,7 @@ class ShipmentPolicy
             return false;
         }
 
-        if (! $this->hasPermission($user, 'shipping.shipments.ship')) {
+        if (! $this->hasModelPermission($user, Shipment::class, 'ship')) {
             return false;
         }
 
@@ -133,7 +134,7 @@ class ShipmentPolicy
             return false;
         }
 
-        if (! $this->hasPermission($user, 'shipping.shipments.cancel')) {
+        if (! $this->hasModelPermission($user, Shipment::class, 'cancel')) {
             return false;
         }
 
@@ -156,7 +157,7 @@ class ShipmentPolicy
             return false;
         }
 
-        if (! $this->hasPermission($user, 'shipping.shipments.print-label')) {
+        if (! $this->hasModelPermission($user, Shipment::class, 'printLabel')) {
             return false;
         }
 
@@ -179,7 +180,7 @@ class ShipmentPolicy
             return false;
         }
 
-        if (! $this->hasPermission($user, 'shipping.shipments.sync-tracking')) {
+        if (! $this->hasModelPermission($user, Shipment::class, 'syncTracking')) {
             return false;
         }
 
@@ -188,21 +189,5 @@ class ShipmentPolicy
         }
 
         return true;
-    }
-
-    /**
-     * Check if user has a specific permission.
-     */
-    protected function hasPermission(Authenticatable $user, string $permission): bool
-    {
-        if (method_exists($user, 'hasPermissionTo')) {
-            return $user->hasPermissionTo($permission);
-        }
-
-        if ($user instanceof Authorizable) {
-            return $user->can($permission);
-        }
-
-        return false;
     }
 }

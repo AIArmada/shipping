@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace AIArmada\Shipping\Features\Returns\Policies;
 
+use AIArmada\CommerceSupport\Policies\AuthorizesModelPermissions;
 use AIArmada\CommerceSupport\Support\Filament\OwnerUiScope;
 use AIArmada\CommerceSupport\Support\OwnerScopeConfigFactory;
 use AIArmada\Shipping\Features\Returns\Models\ReturnAuthorization;
 use Illuminate\Auth\Access\HandlesAuthorization;
-use Illuminate\Contracts\Auth\Access\Authorizable;
 use Illuminate\Contracts\Auth\Authenticatable;
 
 /**
@@ -18,6 +18,7 @@ use Illuminate\Contracts\Auth\Authenticatable;
  */
 class ReturnAuthorizationPolicy
 {
+    use AuthorizesModelPermissions;
     use HandlesAuthorization;
 
     /**
@@ -25,7 +26,7 @@ class ReturnAuthorizationPolicy
      */
     public function viewAny(Authenticatable $user): bool
     {
-        return $this->hasPermission($user, 'shipping.returns.view');
+        return $this->hasModelPermission($user, ReturnAuthorization::class, 'viewAny');
     }
 
     /**
@@ -37,7 +38,7 @@ class ReturnAuthorizationPolicy
     public function view(Authenticatable $user, ReturnAuthorization $rma): bool
     {
         if (! OwnerScopeConfigFactory::fromConfig('shipping.owner')->enabled) {
-            return $this->hasPermission($user, 'shipping.returns.view');
+            return $this->hasModelPermission($user, ReturnAuthorization::class, 'view');
         }
 
         return OwnerUiScope::canAccessRecord($rma);
@@ -48,7 +49,7 @@ class ReturnAuthorizationPolicy
      */
     public function create(Authenticatable $user): bool
     {
-        return $this->hasPermission($user, 'shipping.returns.create')
+        return $this->hasModelPermission($user, ReturnAuthorization::class, 'create')
             && (! OwnerScopeConfigFactory::fromConfig('shipping.owner')->enabled || OwnerUiScope::canCreate(ReturnAuthorization::class));
     }
 
@@ -64,7 +65,11 @@ class ReturnAuthorizationPolicy
             return false;
         }
 
-        if (! $this->hasPermission($user, 'shipping.returns.update')) {
+        if ($rma->isPackageReturn()) {
+            return false;
+        }
+
+        if (! $this->hasModelPermission($user, ReturnAuthorization::class, 'update')) {
             return false;
         }
 
@@ -87,7 +92,7 @@ class ReturnAuthorizationPolicy
             return false;
         }
 
-        if (! $this->hasPermission($user, 'shipping.returns.delete')) {
+        if (! $this->hasModelPermission($user, ReturnAuthorization::class, 'delete')) {
             return false;
         }
 
@@ -110,7 +115,7 @@ class ReturnAuthorizationPolicy
             return false;
         }
 
-        if (! $this->hasPermission($user, 'shipping.returns.approve')) {
+        if (! $this->hasModelPermission($user, ReturnAuthorization::class, 'approve')) {
             return false;
         }
 
@@ -133,7 +138,7 @@ class ReturnAuthorizationPolicy
             return false;
         }
 
-        if (! $this->hasPermission($user, 'shipping.returns.reject')) {
+        if (! $this->hasModelPermission($user, ReturnAuthorization::class, 'reject')) {
             return false;
         }
 
@@ -156,7 +161,7 @@ class ReturnAuthorizationPolicy
             return false;
         }
 
-        if (! $this->hasPermission($user, 'shipping.returns.receive')) {
+        if (! $this->hasModelPermission($user, ReturnAuthorization::class, 'receive')) {
             return false;
         }
 
@@ -179,7 +184,7 @@ class ReturnAuthorizationPolicy
             return false;
         }
 
-        if (! $this->hasPermission($user, 'shipping.returns.complete')) {
+        if (! $this->hasModelPermission($user, ReturnAuthorization::class, 'complete')) {
             return false;
         }
 
@@ -188,21 +193,5 @@ class ReturnAuthorizationPolicy
         }
 
         return true;
-    }
-
-    /**
-     * Check if user has a specific permission.
-     */
-    protected function hasPermission(Authenticatable $user, string $permission): bool
-    {
-        if (method_exists($user, 'hasPermissionTo')) {
-            return $user->hasPermissionTo($permission);
-        }
-
-        if ($user instanceof Authorizable) {
-            return $user->can($permission);
-        }
-
-        return false;
     }
 }

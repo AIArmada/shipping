@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AIArmada\Shipping;
 
+use AIArmada\CommerceSupport\Authorization\PermissionCatalog;
 use AIArmada\Orders\Contracts\FulfillmentHandler;
 use AIArmada\Orders\Contracts\PackageReturnVerifier;
 use AIArmada\Orders\Contracts\PackageShipmentVerifier;
@@ -70,6 +71,16 @@ final class ShippingServiceProvider extends PackageServiceProvider
                 );
             }
         );
+    }
+
+    public function packageBooted(): void
+    {
+        if ($this->app->bound(PermissionCatalog::class)) {
+            $catalog = $this->app->make(PermissionCatalog::class);
+            $catalog->registerModelActions(Features\Shipments\Models\Shipment::class, ['ship', 'cancel', 'printLabel', 'syncTracking']);
+            $catalog->registerModelActions(Features\Rates\Models\ShippingZone::class, ['manageRates']);
+            $catalog->registerModelActions(Features\Returns\Models\ReturnAuthorization::class, ['approve', 'reject', 'receive', 'complete']);
+        }
     }
 
     public function bootingPackage(): void
