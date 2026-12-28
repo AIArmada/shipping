@@ -107,8 +107,10 @@ final class OrderFulfillmentHandler implements FulfillmentHandler
                 $order->load('items');
 
                 $hasPackages = $order->items->contains(fn ($item): bool => PackageUnit::componentsOf($item) !== []);
-                if ($hasPackages && ($order->isCanceled() || $order->isFinal())) {
-                    throw new InvalidArgumentException('This order can no longer ship package units.');
+                if ($order->isCanceled() || $order->isFinal()) {
+                    throw new InvalidArgumentException($hasPackages
+                        ? 'This order can no longer ship package units.'
+                        : 'This order can no longer be shipped.');
                 }
 
                 $selection = $shipmentData['package_units'] ?? null;
@@ -116,40 +118,58 @@ final class OrderFulfillmentHandler implements FulfillmentHandler
                     throw new InvalidArgumentException('Select package units by order item and ordinal.');
                 }
 
-                $carrier = $shipmentData['carrier'] ?? config('shipping.drivers.default', 'manual');
-                $service = $shipmentData['service'] ?? 'standard';
+                $carrier = (string) ($shipmentData['carrier'] ?? config('shipping.drivers.default', 'manual'));
+                $service = (string) ($shipmentData['service'] ?? 'standard');
+
+                try {
+                    $this->shippingManager->driver($carrier);
+                } catch (Throwable $exception) {
+                    throw new InvalidArgumentException(sprintf('Unknown shipping carrier "%s".', $carrier), 0, $exception);
+                }
+
                 $parcels = array_map(
                     fn (array $parcel): PackageData => PackageData::from($parcel),
                     $shipmentData['parcels'] ?? [],
                 );
-                $shipments = collect();
                 $reference = $order->order_number;
 
-                if ($hasPackages) {
-                    if ($selection !== null) {
-                        foreach ($selection as $itemId => &$ordinals) {
-                            if (! is_array($ordinals) || ! array_is_list($ordinals) || $ordinals === []
-                                || array_filter($ordinals, 'is_int') !== $ordinals
-                                || array_unique($ordinals) !== $ordinals
-                                || ! $order->items->contains(fn ($item): bool => $item->id === $itemId && PackageUnit::componentsOf($item) !== [])) {
-                                throw new InvalidArgumentException('Select package units by order item and ordinal.');
-                            }
-
-                            sort($ordinals);
+                if ($hasPackages && $selection !== null) {
+                    foreach ($selection as $itemId => &$ordinals) {
+                        if (! is_array($ordinals) || ! array_is_list($ordinals) || $ordinals === []
+                            || array_filter($ordinals, 'is_int') !== $ordinals
+                            || array_unique($ordinals) !== $ordinals
+                            || ! $order->items->contains(fn ($item): bool => $item->id === $itemId && PackageUnit::componentsOf($item) !== [])) {
+                            throw new InvalidArgumentException('Select package units by order item and ordinal.');
                         }
-                        unset($ordinals);
-                        ksort($selection);
-                    }
 
-                    $key = hash('sha256', json_encode($selection, JSON_THROW_ON_ERROR));
-                    $shipments = OrderShipmentUnits::forOrder($order)
-                        ->with('items')
-                        ->get();
-                    $previous = $shipments->first(fn (Shipment $shipment): bool => ($shipment->metadata['fulfillment_key'] ?? null) === $key);
-                    if ($previous instanceof Shipment) {
-                        return $previous->status instanceof Draft ? $this->shipmentService->markPending($previous) : $previous;
+                        sort($ordinals);
                     }
+                    unset($ordinals);
+                    ksort($selection);
+                }
 
+                $shipments = OrderShipmentUnits::forOrder($order)
+                    ->with('items')
+                    ->get()
+                    ->toBase();
+                $key = hash('sha256', json_encode([
+                    'carrier' => $carrier,
+                    'service' => $service,
+                    'package_units' => $selection,
+                ], JSON_THROW_ON_ERROR));
+                $previous = $shipments->first(fn (Shipment $shipment): bool => ($shipment->metadata['fulfillment_key'] ?? null) === $key);
+
+                if (! $previous instanceof Shipment && ! $hasPackages) {
+                    $previous = $shipments->first(
+                        fn (Shipment $shipment): bool => $shipment->items->every(fn (ShipmentItem $item): bool => $item->package_unit_ordinal === null),
+                    );
+                }
+
+                if ($previous instanceof Shipment) {
+                    return $previous->status instanceof Draft ? $this->shipmentService->markPending($previous) : $previous;
+                }
+
+                if ($hasPackages) {
                     $reference .= '-' . str()->ulid();
                 }
 
@@ -173,7 +193,7 @@ final class OrderFulfillmentHandler implements FulfillmentHandler
                     metadata: [
                         'order_id' => $order->id,
                         'order_number' => $order->order_number,
-                        ...($hasPackages ? ['fulfillment_key' => $key] : []),
+                        'fulfillment_key' => $key,
                     ],
                     shippableId: $order->id,
                     shippableType: $order->getMorphClass(),
@@ -228,6 +248,12 @@ final class OrderFulfillmentHandler implements FulfillmentHandler
         $packages = $this->packagesForOrder($order);
 
         $rates = [];
+        $origin = $this->getOriginAddressForOrder($order);
+        $options = [
+            'cart_total' => (int) $order->grand_total,
+            'item_count' => $order->getItemCount(),
+            'currency' => $order->currency,
+        ];
 
         foreach ($this->shippingManager->getAvailableDrivers() as $carrierCode) {
             try {
@@ -238,9 +264,10 @@ final class OrderFulfillmentHandler implements FulfillmentHandler
                 }
 
                 $driverRates = $driver->getRates(
-                    $this->getOriginAddress(),
+                    $origin,
                     $destination,
                     $packages,
+                    $options,
                 );
 
                 foreach ($driverRates as $rate) {

@@ -39,7 +39,7 @@ class ThresholdFreeShippingPolicy implements FreeShippingPolicyInterface
 
         $cartTotal = $this->resolveSubtotal($subtotal);
 
-        $currency = $this->config['currency'] ?? 'MYR';
+        $currency = $this->config['currency'] ?? config('shipping.defaults.currency', 'MYR');
 
         if ($cartTotal >= $threshold) {
             return new FreeShippingResult(

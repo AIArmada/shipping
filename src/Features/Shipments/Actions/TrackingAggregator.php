@@ -62,6 +62,10 @@ class TrackingAggregator
         $driver = $this->shippingManager->driver($shipment->carrier_code);
 
         if (! $driver->supports(DriverCapability::Tracking)) {
+            if ($shipment->exists) {
+                $shipment->forceFill(['last_tracking_sync' => CarbonImmutable::now()])->save();
+            }
+
             return $shipment;
         }
 

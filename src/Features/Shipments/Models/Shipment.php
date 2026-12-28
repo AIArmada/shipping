@@ -106,7 +106,6 @@ class Shipment extends Model implements Auditable
         'package_count' => 1,
         'total_weight' => 0,
         'declared_value' => 0,
-        'currency' => 'MYR',
         'shipping_cost' => 0,
         'insurance_cost' => 0,
     ];

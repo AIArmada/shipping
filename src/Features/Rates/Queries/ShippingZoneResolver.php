@@ -121,7 +121,7 @@ class ShippingZoneResolver implements ZoneRateReader
             $quotes[] = new RateQuoteData(
                 carrier: $rate->carrier_code ?? 'zone',
                 service: $rate->method_code,
-                rate: $rate->calculateRate($packages, $cartTotal),
+                rate: $rate->calculateRate($packages, $cartTotal, $itemCount),
                 currency: $currency,
                 estimatedDays: $rate->estimated_days_min ?? 3,
                 serviceDescription: $rate->name,

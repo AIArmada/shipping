@@ -55,7 +55,7 @@ final class CreateShipment
                 'total_weight' => $data->getTotalWeight(),
                 'package_count' => $data->packages === [] ? 1 : array_sum(array_column($data->packages, 'quantity')),
                 'declared_value' => $data->declaredValue ?? 0,
-                'currency' => $data->currency ?? 'MYR',
+                'currency' => $data->currency ?? (string) config('shipping.defaults.currency', 'MYR'),
                 'cod_amount' => $data->codAmount,
                 'metadata' => $metadata,
             ]);
@@ -97,6 +97,10 @@ final class CreateShipment
 
             if ($order instanceof Order) {
                 $order = $order->newQuery()->lockForUpdate()->findOrFail($order->id);
+                if ($order->isCanceled() || $order->isFinal()) {
+                    throw new DomainException('This order can no longer be shipped.');
+                }
+
                 if ($hasPackageLines || $order->items()->get()->contains(fn ($item): bool => PackageUnit::hasShippableComponents($item))) {
                     OrderShipmentUnits::assertComplete($shipment, $order);
                 }

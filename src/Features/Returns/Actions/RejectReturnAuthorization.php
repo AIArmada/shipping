@@ -16,10 +16,20 @@ final class RejectReturnAuthorization implements RejectReturn
 {
     public function execute(string $authorizationId, string $reason, ?string $actorId = null): string
     {
-        return (new ReturnAuthorization)->getConnection()->transaction(function () use ($authorizationId, $reason, $actorId): string {
+        $expiredNumber = null;
+
+        $result = (new ReturnAuthorization)->getConnection()->transaction(function () use ($authorizationId, $reason, $actorId, &$expiredNumber): string {
             $rma = OwnerScopeConfigFactory::forModelClass(ReturnAuthorization::class)->enabled
                 ? OwnerWriteGuard::findOrFailForOwner(ReturnAuthorization::class, $authorizationId, lockForUpdate: true)
                 : ReturnAuthorization::query()->lockForUpdate()->findOrFail($authorizationId);
+
+            if ($rma->isExpired()) {
+                $rma->expire();
+                $expiredNumber = $rma->rma_number;
+
+                return (string) $rma->getKey();
+            }
+
             if (! $rma->isPending()) {
                 throw new RuntimeException("Return authorization {$rma->rma_number} is not pending.");
             }
@@ -44,5 +54,11 @@ final class RejectReturnAuthorization implements RejectReturn
 
             return (string) $transitioned->getKey();
         });
+
+        if ($expiredNumber !== null) {
+            throw new RuntimeException("Return authorization {$expiredNumber} has expired.");
+        }
+
+        return $result;
     }
 }

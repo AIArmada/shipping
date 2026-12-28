@@ -64,12 +64,16 @@ class NullShippingDriver implements ShippingDriverInterface
         array $packages,
         array $options = []
     ): array {
+        $currency = is_string($options['currency'] ?? null) && mb_trim($options['currency']) !== ''
+            ? mb_strtoupper(mb_trim($options['currency']))
+            : (string) config('shipping.defaults.currency', 'MYR');
+
         return [
             new RateQuoteData(
                 carrier: 'null',
                 service: 'standard',
                 rate: 0,
-                currency: 'MYR',
+                currency: $currency,
                 estimatedDays: 3,
                 serviceDescription: 'Test Standard Shipping',
                 calculatedLocally: true,
@@ -78,7 +82,7 @@ class NullShippingDriver implements ShippingDriverInterface
                 carrier: 'null',
                 service: 'express',
                 rate: 0,
-                currency: 'MYR',
+                currency: $currency,
                 estimatedDays: 1,
                 serviceDescription: 'Test Express Shipping',
                 calculatedLocally: true,

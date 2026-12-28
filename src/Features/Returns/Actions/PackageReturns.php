@@ -294,7 +294,10 @@ final class PackageReturns implements PackageReturnVerifier
             ->where('package_unit_ordinal', $unit->ordinal)
             ->where('owner_type', $order->owner_type)
             ->where('owner_id', $order->owner_id)
-            ->whereNotIn('status', [RmaCancelled::$name, RmaExpired::$name, RmaRejected::$name]);
+            ->whereNotIn('status', [RmaCancelled::$name, RmaExpired::$name, RmaRejected::$name])
+            ->where(function (Builder $query): void {
+                $query->whereNull('expires_at')->orWhere('expires_at', '>', CarbonImmutable::now());
+            });
     }
 
     /** @return array{ReturnAuthorization, Order, PackageUnit} */

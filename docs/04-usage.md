@@ -266,6 +266,10 @@ $aggregator = app(TrackingAggregator::class);
 // Sync a single shipment
 $shipment = $aggregator->syncTracking($shipment);
 
+// Manual driver supports tracking (awaiting pickup). Non-tracking carriers stamp
+// last_tracking_sync to avoid repeated queue selection, while
+// ShipmentOperations::syncTracking() throws a DomainException for them.
+
 // Sync a batch
 $results = $aggregator->syncBatch(
     Shipment::whereIn('id', $ids)->get()
@@ -351,7 +355,9 @@ $zone = ShippingZone::create([
 
 `ShippingRate` uses `calculation_type` (`flat`, `per_kg`, `per_item`,
 `percentage`, `table`), `method_code`, `per_unit_rate`,
-`estimated_days_min` / `estimated_days_max`, and `active`:
+`estimated_days_min` / `estimated_days_max`, and `active`. Per-item rates price
+the requested cart or order item quantity, and table rates fall back to
+`base_rate` when no weight tier matches:
 
 ```php
 use AIArmada\Shipping\Features\Rates\Models\ShippingRate;
@@ -479,7 +485,7 @@ if ($result['success']) {
 }
 ```
 
-The order reaches Shipped after every shippable line is fulfilled. Repeating a unit selection reuses its shipment. If the carrier outcome is unknown, reconcile the existing operation before retrying.
+The order reaches Shipped after every shippable line is fulfilled. Repeating a fulfillment request reuses its shipment (the retry key includes carrier, service, and package-unit selection), and non-package fulfillment is idempotent too. Terminal orders are rejected before a shipment is persisted, and unknown carriers are rejected before creation. If the carrier outcome is unknown, reconcile the existing operation before retrying; create operations without a tracking number resolve to a failed operation so the shipment can be retried or cancelled.
 
 Start a return from the original shipment. Approve the authorization, then submit the inspection for every return item. A missing component blocks receipt of the unit. Inspect damaged or defective items with their actual condition so they stay out of sellable stock.
 
@@ -580,8 +586,11 @@ $rma->isRejected();    // status instanceof RmaRejected
 $rma->isReceived();    // status instanceof RmaReceived
 $rma->isCompleted();   // status instanceof RmaCompleted
 $rma->isCancelled();   // status instanceof RmaCancelled
-$rma->isExpired();     // past expires_at and pending
+$rma->isExpired();     // past expires_at while pending/approved, or status is RmaExpired
 $rma->isTerminal();    // status is final
+
+// Expired pending/approved RMAs transition to RmaExpired when approved or rejected,
+// block edits, and no longer block a new return for the same package unit.
 
 // Scopes
 ReturnAuthorization::pending()->get();

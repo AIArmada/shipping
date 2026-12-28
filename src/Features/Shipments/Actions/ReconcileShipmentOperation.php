@@ -28,15 +28,41 @@ final class ReconcileShipmentOperation
             return CarrierOperationResult::failed('Shipment not found', retryable: false);
         }
 
-        if ($operation->getAttribute('operation_type') !== 'create') {
+        $operationType = $operation->getAttribute('operation_type');
+
+        if ($operationType === 'cancel') {
+            $trackingNumber = $operation->getAttribute('tracking_number') ?? $shipment->getAttribute('tracking_number');
+
+            if (! is_string($trackingNumber) || $trackingNumber === '') {
+                $result = CarrierOperationResult::failed('No tracking number to reconcile', retryable: true);
+                app(ShipmentOperationWriter::class)->complete($operation, $result);
+
+                return $result;
+            }
+
+            try {
+                $result = app(ShippingManager::class)->driver((string) $shipment->carrier_code)->cancelShipment($trackingNumber);
+            } catch (Throwable $e) {
+                return CarrierOperationResult::unknown($e->getMessage());
+            }
+
+            app(ShipmentOperationWriter::class)->complete($operation, $result);
+
+            return $result;
+        }
+
+        if ($operationType !== 'create') {
             return CarrierOperationResult::unknown('Carrier confirmation is required to reconcile this operation.');
         }
 
         $driverData = $shipment->carrier_code;
         $trackingNumber = $operation->getAttribute('tracking_number') ?? $shipment->getAttribute('tracking_number');
 
-        if ($trackingNumber === null) {
-            return CarrierOperationResult::unknown('No tracking number to reconcile');
+        if (! is_string($trackingNumber) || $trackingNumber === '') {
+            $result = CarrierOperationResult::failed('No tracking number to reconcile', retryable: true);
+            app(ShipmentOperationWriter::class)->complete($operation, $result);
+
+            return $result;
         }
 
         try {

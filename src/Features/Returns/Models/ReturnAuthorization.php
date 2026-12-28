@@ -9,6 +9,7 @@ use AIArmada\CommerceSupport\Concerns\LogsCommerceActivity;
 use AIArmada\CommerceSupport\Traits\HasOwner;
 use AIArmada\CommerceSupport\Traits\HasOwnerScopeConfig;
 use AIArmada\Shipping\Enums\ReturnReason;
+use AIArmada\Shipping\Features\Returns\Actions\ExpireReturnAuthorization;
 use AIArmada\Shipping\Features\Returns\Actions\PackageReturnOrdersGuard;
 use AIArmada\Shipping\Features\Returns\Actions\PackageReturns;
 use AIArmada\Shipping\Features\Returns\Persistence\DeleteReturnItems;
@@ -16,6 +17,7 @@ use AIArmada\Shipping\Features\Returns\States\ReturnAuthorizationStatus;
 use AIArmada\Shipping\Features\Returns\States\RmaApproved;
 use AIArmada\Shipping\Features\Returns\States\RmaCancelled;
 use AIArmada\Shipping\Features\Returns\States\RmaCompleted;
+use AIArmada\Shipping\Features\Returns\States\RmaExpired;
 use AIArmada\Shipping\Features\Returns\States\RmaPending;
 use AIArmada\Shipping\Features\Returns\States\RmaReceived;
 use AIArmada\Shipping\Features\Shipments\Api\ReadReturnShipment;
@@ -147,11 +149,20 @@ class ReturnAuthorization extends Model implements Auditable
 
     public function isExpired(): bool
     {
+        if ($this->status instanceof RmaExpired) {
+            return true;
+        }
+
         if ($this->expires_at === null) {
             return false;
         }
 
-        return $this->expires_at->isPast() && $this->isPending();
+        return $this->expires_at->isPast() && ($this->isPending() || $this->isApproved());
+    }
+
+    public function expire(): self
+    {
+        return app(ExpireReturnAuthorization::class)->execute($this);
     }
 
     public function getReasonEnum(): ?ReturnReason

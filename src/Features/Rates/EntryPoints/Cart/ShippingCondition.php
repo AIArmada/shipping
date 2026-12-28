@@ -65,7 +65,7 @@ class ShippingCondition
         }
 
         $value = $this->condition->getValue();
-        $currency = $this->condition->getAttribute('currency') ?? 'MYR';
+        $currency = $this->condition->getAttribute('currency') ?? config('shipping.defaults.currency', 'MYR');
 
         return MoneyFormatter::formatMinorWithCode((int) $value, (string) $currency);
     }

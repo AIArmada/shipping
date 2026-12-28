@@ -53,12 +53,18 @@ final class ShipShipment
             }
 
             $order = $shipment->shippable;
-            if ($order instanceof Order && $order->items()->get()->contains(fn ($item): bool => PackageUnit::hasShippableComponents($item))) {
+            if ($order instanceof Order) {
+                $hasPackageUnits = $order->items()->get()->contains(fn ($item): bool => PackageUnit::hasShippableComponents($item));
+
                 if ($order->isCanceled() || $order->isFinal()) {
-                    throw new ShipmentCreationFailedException('This order can no longer ship package units.');
+                    throw new ShipmentCreationFailedException($hasPackageUnits
+                        ? 'This order can no longer ship package units.'
+                        : 'This order can no longer be shipped.');
                 }
 
-                OrderShipmentUnits::assertComplete($shipment, $order);
+                if ($hasPackageUnits) {
+                    OrderShipmentUnits::assertComplete($shipment, $order);
+                }
             }
 
             if ($shipment->operations()->where('operation_type', 'cancel')

@@ -47,7 +47,13 @@ final readonly class FindReturnShipment implements ReadReturnShipment
 
     public function packageLines(string $shipmentId): array
     {
-        return array_values($this->shipment($shipmentId)->items()->whereNotNull('package_unit_ordinal')->get()
+        $shipment = $this->shipment($shipmentId);
+
+        if ($shipment->shipped_at === null || $shipment->status instanceof Cancelled) {
+            return [];
+        }
+
+        return array_values($shipment->items()->whereNotNull('package_unit_ordinal')->get()
             ->map(fn (ShipmentItem $item): ReturnShipmentLine => $this->line($item))->all());
     }
 

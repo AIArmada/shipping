@@ -78,7 +78,10 @@ class ZoneBasedShippingDriver implements ShippingDriverInterface
         $cartTotal = (int) ($options['cart_total'] ?? 0);
         $itemCount = (int) ($options['item_count'] ?? 0);
 
-        $currency = $this->config['currency'] ?? config('shipping.defaults.currency', 'MYR');
+        $requestedCurrency = $options['currency'] ?? null;
+        $currency = is_string($requestedCurrency) && mb_trim($requestedCurrency) !== ''
+            ? mb_strtoupper(mb_trim($requestedCurrency))
+            : ($this->config['currency'] ?? config('shipping.defaults.currency', 'MYR'));
 
         return $this->zoneResolver->quote($destination, $packages, $cartTotal, $itemCount, $currency);
     }

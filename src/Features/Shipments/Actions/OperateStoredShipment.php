@@ -6,8 +6,10 @@ namespace AIArmada\Shipping\Features\Shipments\Actions;
 
 use AIArmada\CommerceSupport\Support\OwnerScopeConfigFactory;
 use AIArmada\CommerceSupport\Support\OwnerWriteGuard;
+use AIArmada\Shipping\Data\DriverCapability;
 use AIArmada\Shipping\Features\Shipments\Api\ShipmentOperations;
 use AIArmada\Shipping\Features\Shipments\Models\Shipment;
+use AIArmada\Shipping\ShippingManager;
 use DomainException;
 
 final class OperateStoredShipment implements ShipmentOperations
@@ -28,6 +30,12 @@ final class OperateStoredShipment implements ShipmentOperations
 
         if ($shipment->tracking_number === null || $shipment->tracking_number === '') {
             throw new DomainException('The shipment has no tracking number.');
+        }
+
+        $driver = app(ShippingManager::class)->driver($shipment->carrier_code);
+
+        if (! $driver->supports(DriverCapability::Tracking)) {
+            throw new DomainException('The shipment carrier does not support tracking.');
         }
 
         app(TrackingAggregator::class)->syncTracking($shipment);

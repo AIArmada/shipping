@@ -80,7 +80,9 @@ class FlatRateShippingDriver implements ShippingDriverInterface
         if (! is_array($rates)) {
             $rates = [];
         }
-        $currency = $this->config['currency'] ?? 'MYR';
+        $currency = is_string($options['currency'] ?? null) && mb_trim($options['currency']) !== ''
+            ? mb_strtoupper(mb_trim($options['currency']))
+            : ($this->config['currency'] ?? config('shipping.defaults.currency', 'MYR'));
 
         $result = [];
 

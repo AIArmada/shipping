@@ -60,7 +60,9 @@ return [
 ```
 
 `defaults.currency` is a literal `'MYR'`, not env-driven — change it in the
-published file. `weight_unit` is a literal `'g'`.
+published file. `weight_unit` is a literal `'g'`. Quote requests can override the
+currency through the `currency` option; otherwise built-in drivers and new
+shipment records fall back to `defaults.currency`.
 
 ## Owner Scoping (Multi-Tenancy)
 

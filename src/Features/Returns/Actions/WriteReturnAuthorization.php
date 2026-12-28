@@ -102,6 +102,10 @@ final class WriteReturnAuthorization implements ManageReturnAuthorization
 
     private function assertEditable(ReturnAuthorization $record): void
     {
+        if ($record->isExpired()) {
+            throw new DomainException('Expired return authorizations cannot be edited or deleted.');
+        }
+
         if ($record->isPackageReturn() || (! $record->isPending() && ! $record->status instanceof RmaDraft)) {
             throw new DomainException('Only ordinary draft or pending returns can be edited or deleted.');
         }

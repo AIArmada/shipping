@@ -108,8 +108,25 @@ class ShippingConditionProvider implements ConditionProviderInterface
         $options = ['cart_total' => 0, 'item_count' => 0, 'currency' => CartMoney::currency()];
 
         foreach ($cart->getItems() as $item) {
+            if ($item->getAttribute('requires_shipping') === false) {
+                continue;
+            }
+
             $options['cart_total'] += $item->getRawSubtotal();
-            $options['item_count'] += (int) $item->quantity;
+            $quantity = max(1, (int) $item->quantity);
+            $components = ComponentLines::fromCartItem($item);
+
+            if ($components !== []) {
+                foreach (ComponentLines::expand($components, $quantity) as $component) {
+                    if ($component['requires_shipping']) {
+                        $options['item_count'] += max(0, (int) $component['quantity']);
+                    }
+                }
+
+                continue;
+            }
+
+            $options['item_count'] += $quantity;
         }
 
         if ($selectedMethod !== null) {

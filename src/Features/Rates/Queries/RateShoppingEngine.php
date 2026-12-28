@@ -225,7 +225,13 @@ class RateShoppingEngine implements ShopRates
             ];
         })->all();
 
-        $results = Concurrency::run($tasks, $this->concurrencyTimeout());
+        try {
+            $results = Concurrency::run($tasks, $this->concurrencyTimeout());
+        } catch (Throwable $e) {
+            report($e);
+
+            return $this->getRatesFromCarriers($carrierCodes, $origin, $destination, $packages, $options);
+        }
 
         $rates = collect();
         foreach ($results as $carrierRates) {

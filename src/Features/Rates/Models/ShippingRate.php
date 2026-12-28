@@ -190,14 +190,16 @@ class ShippingRate extends Model implements Auditable
     /**
      * @param  array<PackageData>  $packages
      */
-    public function calculateRate(array $packages, int $cartTotal = 0): int
+    public function calculateRate(array $packages, int $cartTotal = 0, int $itemCount = 0): int
     {
         if ($this->free_shipping_threshold !== null && $cartTotal >= $this->free_shipping_threshold) {
             return 0;
         }
 
         $totalWeight = array_sum(array_map(fn (PackageData $p) => $p->weight * $p->quantity, $packages));
-        $totalItems = array_sum(array_map(fn (PackageData $p) => $p->quantity, $packages));
+        $totalItems = $itemCount > 0
+            ? $itemCount
+            : array_sum(array_map(fn (PackageData $p) => $p->quantity, $packages));
 
         $rate = match ($this->calculation_type) {
             'flat' => $this->base_rate,
@@ -287,7 +289,7 @@ class ShippingRate extends Model implements Auditable
             }
         }
 
-        return $this->rate_table[count($this->rate_table) - 1]['rate'] ?? $this->base_rate;
+        return $this->base_rate;
     }
 
     protected function getActivityLogName(): string

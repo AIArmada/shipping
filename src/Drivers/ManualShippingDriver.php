@@ -43,7 +43,7 @@ class ManualShippingDriver implements ShippingDriverInterface
 
     public function supports(DriverCapability $capability): bool
     {
-        return false;
+        return $capability === DriverCapability::Tracking;
     }
 
     public function getAvailableMethods(): array
@@ -55,7 +55,7 @@ class ManualShippingDriver implements ShippingDriverInterface
                 description: 'Manually fulfilled',
                 minDays: $this->config['estimated_days'] ?? 3,
                 maxDays: ($this->config['estimated_days'] ?? 3) + 2,
-                trackingAvailable: false,
+                trackingAvailable: true,
             ),
         ];
     }
@@ -80,7 +80,9 @@ class ManualShippingDriver implements ShippingDriverInterface
                 carrier: 'manual',
                 service: 'standard',
                 rate: $rate,
-                currency: $this->config['currency'] ?? 'MYR',
+                currency: is_string($options['currency'] ?? null) && mb_trim($options['currency']) !== ''
+                    ? mb_strtoupper(mb_trim($options['currency']))
+                    : ($this->config['currency'] ?? config('shipping.defaults.currency', 'MYR')),
                 estimatedDays: $this->config['estimated_days'] ?? 3,
                 serviceDescription: 'Manual fulfillment',
                 calculatedLocally: true,
